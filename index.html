@@ -1,0 +1,3450 @@
+<!DOCTYPE html>
+<html lang="ja" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>関門試験エンドレス演習アプリ（全22科目対応）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased selection:bg-indigo-500 selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">
+            薬
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">関門試験エンドレス演習</h1>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+                22科目対応
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate">
+              ショートカット: <kbd class="px-1.5 py-0.5 text-[11px] font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">1</kbd>〜<kbd class="px-1.5 py-0.5 text-[11px] font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">4</kbd> で解答 / <kbd class="px-1.5 py-0.5 text-[11px] font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">Enter</kbd> で次へ
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 sm:gap-3 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70 text-xs sm:text-sm">
+            <div class="flex items-center gap-1" title="累計解答数">
+              <span class="text-slate-500 dark:text-slate-400">解答</span>
+              <span id="stat-answered" class="font-bold tabular-nums text-slate-900 dark:text-white">0</span>
+            </div>
+            <span class="text-slate-300 dark:text-slate-600">|</span>
+            <div class="flex items-center gap-1" title="正答率">
+              <span class="text-slate-500 dark:text-slate-400">正答率</span>
+              <span id="stat-accuracy" class="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">0%</span>
+            </div>
+            <span class="text-slate-300 dark:text-slate-600">|</span>
+            <div class="flex items-center gap-1" title="現在の連続正解数">
+              <span class="text-slate-500 dark:text-slate-400">連続</span>
+              <span id="stat-streak" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">0</span>
+            </div>
+          </div>
+
+          <button
+            id="open-import-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>問題を追加・編集</span>
+          </button>
+
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label="ダークモード切り替え"
+            title="ライト / ダークモード切り替え"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+          >
+            <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filter & Mode Control Strip -->
+    <section class="border-b border-slate-200/70 dark:border-slate-800/70 bg-white/60 dark:bg-slate-900/50">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="subject-select" class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+            科目フィルター
+          </label>
+          <select
+            id="subject-select"
+            class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer"
+          ></select>
+
+          <div class="flex items-center gap-1.5">
+            <input
+              id="new-subject-input"
+              type="text"
+              placeholder="科目を追加（例：薬物動態学）"
+              class="w-44 sm:w-52 px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+            />
+            <button
+              id="add-subject-btn"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition cursor-pointer shrink-0"
+            >
+              追加
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+          <div id="pattern-buttons" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="模試パターン選択"></div>
+
+          <button
+            id="reset-stats-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 transition cursor-pointer"
+          >
+            成績リセット
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Distraction-Free Quiz Area -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col justify-center">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="pool-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+            全科目（ランダム・エンドレス）
+          </span>
+          <span id="pool-count" class="tabular-nums">対象問題: 0問</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="question-source-badge" class="px-2 py-0.5 rounded-md text-xs bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            収録問題
+          </span>
+          <button
+            id="skip-question-btn"
+            type="button"
+            class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline underline-offset-4 cursor-pointer"
+          >
+            別の問題へスキップ
+          </button>
+        </div>
+      </div>
+
+      <article id="quiz-card" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-8 transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-subject" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-indigo-600 text-white">
+              物理系薬学
+            </span>
+            <span id="q-pattern" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
+              模試パターンA：知識・暗記
+            </span>
+            <span id="q-format" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              4択問題
+            </span>
+          </div>
+          <span id="q-id-label" class="text-xs font-mono text-slate-400 dark:text-slate-500">#Q01</span>
+        </div>
+
+        <h2 id="q-prompt" class="text-lg sm:text-xl lg:text-2xl font-bold leading-relaxed text-slate-900 dark:text-slate-50 mb-6">
+          問題を読み込み中...
+        </h2>
+
+        <div id="choices-container" class="space-y-3"></div>
+
+        <div id="feedback-panel" class="hidden mt-6 pt-6 border-t border-slate-200 dark:border-slate-800 animate-fade-up">
+          <div id="feedback-banner" class="p-4 rounded-xl mb-4 flex items-start gap-3">
+            <div id="feedback-icon" class="mt-0.5 shrink-0"></div>
+            <div class="flex-1 min-w-0">
+              <div id="feedback-title" class="font-bold text-base sm:text-lg"></div>
+              <div id="feedback-correct-answer" class="text-xs sm:text-sm mt-0.5 opacity-90"></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 p-4 mb-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1.5">
+              解説・ひっかけポイント
+            </div>
+            <p id="q-explanation" class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-line"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="text-xs text-slate-500 dark:text-slate-400">
+              エンドレス出題中：次の問題へ進んでテンポよく演習しましょう
+            </span>
+            <button
+              id="next-question-btn"
+              type="button"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-base font-bold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white shadow-md shadow-indigo-600/20 transition cursor-pointer"
+            >
+              <span>次の問題へ</span>
+              <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-xs font-mono bg-indigo-500/70 rounded">Enter</kbd>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <div id="empty-state" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+        <p class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">
+          選択中の科目・模試パターンに該当する問題がありません
+        </p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">
+          「全科目」や「すべて」に戻すか、問題テキストを貼り付けて追加してください。
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button
+            id="reset-filters-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition cursor-pointer"
+          >
+            フィルターをリセット
+          </button>
+          <button
+            id="empty-open-import-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
+          >
+            問題テキストを貼り付けて追加
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="border-t border-slate-200/70 dark:border-slate-800/70 py-3 px-4 text-center text-xs text-slate-400 dark:text-slate-500">
+      関門試験対策（全22科目対応 + 反映済み20問収録） • 解答履歴と追加問題はブラウザの LocalStorage に自動保存されます
+    </footer>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Import / Edit Questions Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">問題テキストを貼り付けて追加 / 編集</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            作成した予想問題・模試類題をそのまま貼り付けてアプリ形式に変換できます
+          </p>
+        </div>
+        <button
+          id="close-import-btn"
+          type="button"
+          class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          aria-label="閉じる"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="import-default-subject" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              デフォルト科目（問題文に科目指定がない場合）
+            </label>
+            <select
+              id="import-default-subject"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></select>
+          </div>
+          <div>
+            <label for="import-default-pattern" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+              デフォルト模試パターン
+            </label>
+            <select
+              id="import-default-pattern"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="paste-questions-textarea" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            問題テキスト貼り付けエリア
+          </label>
+          <textarea
+            id="paste-questions-textarea"
+            rows="8"
+            placeholder="ここに作成した問題や続きの問題を貼り付けてください..."
+            class="w-full p-3.5 rounded-xl text-sm font-mono leading-relaxed bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          ></textarea>
+        </div>
+
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">
+              追加したカスタム問題（<span id="custom-count-label">0</span>問）
+            </h4>
+            <button
+              id="clear-custom-questions-btn"
+              type="button"
+              class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+            >
+              カスタム問題をすべて削除
+            </button>
+          </div>
+          <div id="custom-questions-list" class="max-h-48 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="cancel-import-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer"
+        >
+          閉じる
+        </button>
+        <button
+          id="parse-and-add-btn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer"
+        >
+          テキストを解析して問題を追加
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl animate-fade-up">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">成績データをリセットしますか？</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
+        累計解答数・正答率・連続正解数が 0 に戻ります（収録問題・カスタム問題・科目リストは保持されます）。
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button
+          id="cancel-reset-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition cursor-pointer"
+        >
+          キャンセル
+        </button>
+        <button
+          id="confirm-reset-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+        >
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      STATS: 'kanmon_quiz_stats_v1',
+      CUSTOM_QUESTIONS: 'kanmon_quiz_custom_questions_v1',
+      SUBJECTS: 'kanmon_quiz_subjects_v1',
+      PREFS: 'kanmon_quiz_prefs_v1',
+    };
+
+    const DEFAULT_SUBJECTS = [
+      '生体情報伝達学',
+      '統計学・データサイエンス',
+      '生理解剖学',
+      '衛生薬学',
+      '栄養学',
+      '薬理学Ⅱ',
+      '物理系薬学',
+      '物理系薬学Ⅴ・薬学機器分析学',
+      '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+      '薬剤学',
+      '薬剤学Ⅰ',
+      '基礎薬学生物Ⅰ',
+      '衛生薬学・疫学',
+      '統計学・データサイエンス',
+      '生体情報伝達学',
+      '生理解剖学',
+      '衛生薬学',
+      '栄養学',
+      '生薬学',
+      '微生物学',
+      '分子生物学',
+      '生命有機化学',
+      '薬理学',
+      '病態・薬物治療学',
+      '化学系薬学',
+      '生物系薬学',
+      '法規・制度・実務',
+      '薬物動態学',
+      '製剤学',
+      '分析化学',
+      '有機化学',
+      '生化学',
+      '微生物学・感染症',
+      '免疫学',
+      '公衆衛生学',
+      '環境衛生学',
+      '薬事法規',
+      '臨床薬学',
+      '漢方・生薬学',
+      '放射化学・薬品分析',
+      '医療統計・早期体験',
+    ];
+
+    const PATTERNS = [
+      { id: 'ALL', label: 'すべて' },
+      { id: 'A', label: '模試パターンA：知識・暗記' },
+      { id: 'B', label: '模試パターンB：病態・薬物治療' },
+      { id: 'C', label: '模試パターンC：計算・数値・ひっかけ' },
+    ];
+
+    // 貼り付けいただいた20問（物理系薬学5問 / 1H NMR 5問 / 薬剤学5問 / 統計学5問）
+    const IMPORTED_20_QUESTIONS = [
+      // 1. 物理系薬学 (Q1〜Q5)
+      {
+        id: 'PHYS-Q1',
+        subject: '物理系薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '熱力学における状態量および状態変化に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '系と外界との間でエネルギーのやり取りはできるが、物質の出入りができない系を「孤立系」と呼ぶ。',
+          '内部エネルギー（U）やギブズエネルギー（G）は状態関数であり、その変化量は途中の経路によって決定される。',
+          '定容条件下で系に熱量 q を加えたとき、膨張仕事 w ＝ 0 となるため、内部エネルギー変化 ΔU は q に等しい。',
+          '可逆過程における孤立系のエントロピー変化 ΔS は、常に ΔS ＞ 0 となり増大し続ける。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】定容変化における ΔU ＝ q_v の関係と、状態関数・経路関数の基礎定義。\n1：物質もエネルギーもやり取りできない系が「孤立系」。エネルギーのみ移動でき物質が出入りできない系は「閉じた系（密閉系）」。\n2：状態関数（U, H, S, G）の変化量（Δ）は初期状態と終状態のみで決まり、経路に依存しない。経路で変わるのは熱 q や仕事 w（経路関数）。\n3：正しい。定容条件では w ＝ -P dV ＝ 0 となるため、ΔU ＝ q ＋ w より ΔU ＝ q。\n4：孤立系で ΔS ＞ 0 となるのは「不可逆過程」。「可逆過程」では ΔS ＝ 0。',
+      },
+      {
+        id: 'PHYS-Q2',
+        subject: '物理系薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '反応速度定数 k および反応次数に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '0次反応の反応速度定数 k の単位は [時間]⁻¹ で表される。',
+          '1次反応の半減期 t₁/₂ は、薬物の初期濃度 C₀ に反比例する。',
+          '2次反応の反応速度定数 k の単位は [濃度]⁻¹·[時間]⁻¹ で表され、半減期は初期濃度 C₀ に反比例する。',
+          '半減期法において ln(t₁/₂) 対 ln(C₀) をプロットした直線の傾きは、反応次数を n とすると n ＋ 1 で表される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】各反応次数における速度定数の単位と、半減期の初期濃度依存性。\n1：0次反応の k の単位は [濃度]·[時間]⁻¹。[時間]⁻¹ は1次反応の単位。\n2：1次反応の半減期 t₁/₂ ＝ (ln 2) / k は初期濃度 C₀ に依存せず一定。\n3：正しい。2次反応では k の単位は [濃度]⁻¹·[時間]⁻¹、半減期 t₁/₂ ＝ 1 / (k C₀) で C₀ に反比例。\n4：ln(t₁/₂) 対 ln(C₀) の傾きは (1 − n)。',
+      },
+      {
+        id: 'PHYS-Q3',
+        subject: '物理系薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '1次反応に従って分解する薬物Xがある。この薬物の分解反応速度定数は k ＝ 0.1609 hr⁻¹ であり、実験開始から 10 時間後の薬物濃度は 8.0 μg/mL であった。薬物Xの初期濃度 C₀（μg/mL）として最も適切なものはどれか。ただし、ln 2 ＝ 0.693、ln 5 ＝ 1.609 とする。',
+        choices: [
+          '16.0 μg/mL',
+          '20.0 μg/mL',
+          '40.0 μg/mL',
+          '64.0 μg/mL',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】1次速度式 ln(C₀ / C_t) ＝ k · t を用いた指数・対数計算。\nln(C₀ / 8.0) ＝ 0.1609 × 10 ＝ 1.609。\nln 5 ＝ 1.609 より C₀ / 8.0 ＝ 5 → C₀ ＝ 8.0 × 5 ＝ 40.0 μg/mL。',
+      },
+      {
+        id: 'PHYS-Q4',
+        subject: '物理系薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '複合反応および懸濁液中での薬物分解速度に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '反応物Aから生成物B（速度定数 k₁）と生成物C（速度定数 k₂）が同時に生じる併発1次反応において、生成物濃度の比 [B]/[C] は速度定数の比 k₁/k₂ に等しい。',
+          '逐次1次反応 A → B (k₁) → C (k₂) において、k₁ ≫ k₂ であるとき、全体の反応速度を決定する律速段階は A → B の過程である。',
+          '懸濁液中で固相薬物が存在し、溶解速度が分解速度より十分に速い場合、溶液中薬物濃度が飽和溶解度 Cs に維持されるため、分解は見かけ上0次反応（擬0次反応）に従う。',
+          '1次反応のみからなる系において、物質AからB（k₁）、BからA（k₂）、BからC（k₃）へ変化するとき、Bの正味の速度式は d[B]/dt ＝ k₁[A] − (k₂ ＋ k₃)[B] である。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】逐次反応における律速段階（最も遅いステップが全体速度を支配する）。\n2（誤り・正解肢）：k₁ ≫ k₂ のときは B → C（k₂）の方が著しく遅いため、律速段階は B → C となる。',
+      },
+      {
+        id: 'PHYS-Q5',
+        subject: '物理系薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '反応速度に対する温度の影響およびアレニウスの式に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'アレニウスプロット（縦軸：ln k、横軸：1/T）における直線の傾きは、活性化エネルギーを Ea、気体定数を R とすると −Ea / R で表される。',
+          '活性化エネルギー Ea が大きい反応ほど、アレニウスプロットの傾きの絶対値は小さくなり、温度変化に対する速度定数の変化は鈍感になる。',
+          'アレニウス式に従う2種類の薬物について、活性化エネルギーが同一で頻度因子（A）が異なる場合、高温側と低温側で安定性の順位が逆転する。',
+          '縦軸に平衡定数の自然対数（ln K）、横軸に 1/T をプロットしたグラフをアレニウスプロットと呼び、傾きから活性化エネルギーを求めることができる。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】アレニウス式 ln k ＝ −(Ea/R)·(1/T) ＋ ln A とファントホッフプロットとの区別。\n1：正しい。傾きは −Ea / R。\n2：Ea が大きいほど傾きの絶対値（Ea/R）は大きく急勾配になり、温度変化に敏感。\n3：Ea が異なる場合に温度による安定性逆転が起こり得る。\n4：ln K 対 1/T はファントホッフプロット。',
+      },
+
+      // 2. 物理系薬学Ⅴ・薬学機器分析学 (1H NMR Q1〜Q5)
+      {
+        id: 'NMR-Q1',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '1H NMRスペクトルの基本原理および得られる情報に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '1H NMRスペクトルでは、分子内の軽水素（1H）だけでなく、重水素（2H）や炭素（13C）のシグナルも同一チャート上で同時に観測される。',
+          '分子内の水素原子核の周囲の電子密度が高いほど遮へい効果が大きくなり、シグナルはチャートの左側（低磁場側、10 ppm付近）に現れる。',
+          'チャート上の横軸の位置（ケミカルシフト）は、その水素原子の近傍にある官能基や電子状態（化学的環境）を反映する。',
+          'シグナルの面積強度（積分値）からは、隣接する炭素原子上に結合している水素の個数を直接知ることができる。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】1H NMRの解析要素（ケミカルシフト・積分値・分裂度）。\n1：観測されるのは 1H のみ。\n2：電子密度が高い → 遮へい効果大 → 高磁場側（右側・0 ppm寄り）。\n3：正しい。\n4：積分値はそのシグナル自身の水素数比、隣接炭素上の水素数はスピン−スピン結合（分裂度）から分かる。',
+      },
+      {
+        id: 'NMR-Q2',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '1H NMRスペクトルにおける化学シフト（ケミカルシフト）の特性に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '基準物質であるテトラメチルシラン（TMS）のシグナルは 0.00 ppm に設定される。',
+          '測定溶媒中の不純物ピークとして観測されるクロロホルム（CHCl₃）のシグナルは 7.26 ppm 近辺に現れる。',
+          'カルボニル基に直結したメチル基（CH₃−C(=O)−）の水素は、酸素原子に直結したメトキシ基（−O−CH₃）の水素よりも低磁場側（4 ppm付近）に現れる。',
+          'ベンゼン環に結合した芳香族プロトンは、異方性磁場の影響を受けて低磁場側（7〜8 ppm付近）に観測される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】エステル結合左右の化学シフト比較（CH₃−C(=O)−OCH₃）。\n3（誤り・正解肢）：酸素直結 −O−CH₃ は低磁場側（約 3.7〜4 ppm）、カルボニル直結 CH₃−C(=O)− は約 2.1 ppm 付近。',
+      },
+      {
+        id: 'NMR-Q3',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '1H NMRにおけるスピン−スピン結合（カップリング）に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '化学的に等価でない2つの水素原子核が隣接炭素上にある場合、スピンの相互作用によってシグナルが分裂する。',
+          '隣接する炭素上に化学的に等価な水素が n 個存在する場合、そのシグナルのピークは n ＋ 1 本に分裂する。',
+          '互いにカップリングしている2つのシグナル間では、分裂の幅を表すカップリング定数（J）の値が必ず一致する。',
+          '隣接炭素上に化学的に等価な水素が 3 個存在する場合、シグナルは三重線（triplet）に分裂し、その強度比は 1：2：1 となる。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】(n ＋ 1) 則とパスカルの三角形による強度比。\n4（誤り・正解肢）：隣接水素 n ＝ 3 個なら n ＋ 1 ＝ 4 本（四重線 quartet、1：3：3：1）。三重線（1：2：1）は n ＝ 2 個のとき。',
+      },
+      {
+        id: 'NMR-Q4',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '重水素置換法（D₂O処理）に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ヒドロキシ基（−OH）やアミノ基（−NH₂）に結合した水素は共有結合が強いため、重水（D₂O）を添加してもシグナル変化は起こらない。',
+          'エタノール（CH₃CH₂OH）の溶液に重水（D₂O）を添加すると、−OH の水素が重水素（²H）に置換され、1H NMRチャートから −OH 由来のシグナルが消失する。',
+          'ベンゼン環に結合した芳香族プロトン（Ar−H）は、重メタノール（CD₃OD）中で測定すると速やかに重水素置換され、7〜8 ppm のシグナルが消失する。',
+          '重水素（²H）は 1H NMR において軽水素（¹H）と全く同じケミカルシフトおよび分裂パターンを示して観測される。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】ヘテロ原子直結プロトン（−OH, −NH₂, −SH）の解離性と重水素置換。\n2：正しい。−OH の水素が 2H（D）に置換され、1H NMR では 2H シグナルが観測されないためピークが消失する。\n3：C−H / Ar−H は置換されない。',
+      },
+      {
+        id: 'NMR-Q5',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '酢酸エチル（CH₃−C(=O)−O−CH₂CH₃）の 1H NMR スペクトル（CDCl₃中、TMS基準）における各シグナルの帰属として、正しい組み合わせはどれか。',
+        choices: [
+          '1.26 ppm：三重線（積分比 3） ／ 2.05 ppm：単一線（積分比 3） ／ 4.12 ppm：四重線（積分比 2）',
+          '1.26 ppm：四重線（積分比 2） ／ 2.05 ppm：単一線（積分比 3） ／ 4.12 ppm：三重線（積分比 3）',
+          '1.26 ppm：単一線（積分比 3） ／ 2.05 ppm：三重線（積分比 3） ／ 4.12 ppm：四重線（積分比 2）',
+          '1.26 ppm：三重線（積分比 3） ／ 2.05 ppm：四重線（積分比 2） ／ 4.12 ppm：単一線（積分比 3）',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】酢酸エチルの3群プロトンの帰属。\n1：正しい。1.26 ppm（−CH₃：隣に2Hで三重線、積分比3）、2.05 ppm（CH₃CO−：隣にHなしで単一線、積分比3）、4.12 ppm（−OCH₂−：隣に3Hで四重線、積分比2）。',
+      },
+
+      // 3. 薬剤学 (Q1〜Q5)
+      {
+        id: 'PHARM-Q1',
+        subject: '薬剤学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '固体薬物の溶解速度および解析式に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'Noyes-Whitneyの式 dC/dt ＝ k·S(Cs − C) において、シンク条件（Cs ≫ C）が成立するとき、溶解速度はほぼ一定の0次速度過程となる。',
+          'Nernst-Noyes-Whitneyの式におけるみかけの溶解速度定数 k は、薬物の膜内拡散係数を D、溶液の体積を V、拡散層の厚さを δ とすると k ＝ D / (V·δ) と表される。',
+          '撹拌速度を上げると、薬物固有の飽和溶解度 Cs 自体が著しく増大するため、溶解速度が上昇する。',
+          'Hixson-Crowellの式（立方根則）W₀¹/³ − W_t¹/³ ＝ k·t は、単分散の球形粒子がシンク条件で表面から均一に溶解する場合に適用される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】熱力学的パラメータ（Cs）と速度論的パラメータ（δ, k）の区別。\n3（誤り・正解肢）：撹拌速度を上げると拡散層厚さ δ が薄くなって溶解速度が上がるが、飽和溶解度 Cs は撹拌では変化しない。',
+      },
+      {
+        id: 'PHARM-Q2',
+        subject: '薬剤学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'ある固体薬物について回転円盤法を用いて溶解試験を行った。有効表面積 2.0 cm² の円盤を用い、飽和溶解度 Cs ＝ 300 μg/mL の薬物をシンク条件下で測定したところ、試験開始から 10 分後の溶液中の薬物濃度は 30 μg/mL であった。この薬物のシンク条件における溶解速度定数 k（cm⁻²·min⁻¹）として最も適切なものはどれか。ただし、試験中に有効表面積および溶液量は変化しないものとする。',
+        choices: [
+          '0.0050 cm⁻²·min⁻¹',
+          '0.010 cm⁻²·min⁻¹',
+          '0.015 cm⁻²·min⁻¹',
+          '0.020 cm⁻²·min⁻¹',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】回転円盤法（有効表面積 A 一定・シンク条件）での溶解速度定数 k の計算。\nC(t) ＝ k · A · Cs · t より、30 ＝ k × 2.0 × 300 × 10 ＝ 6000 k。\nk ＝ 30 / 6000 ＝ 0.0050 cm⁻²·min⁻¹。',
+      },
+      {
+        id: 'PHARM-Q3',
+        subject: '薬剤学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'Fickの第一法則に従う薬物の生体膜透過（単純拡散）に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '膜透過速度 dQ/dt は、膜両側の薬物濃度勾配（C₁ − C₂）および膜/水間分配係数 K に比例する。',
+          '膜透過速度 dQ/dt は、生体膜の厚さ h に反比例する。',
+          '単純拡散は膜中のトランスポーターを介さないため、薬物濃度が高くなっても透過速度の飽和現象や他薬物による競合阻害は起こらない。',
+          '非イオン型（分子型）薬物は膜/水間分配係数 K が極めて低いため、イオン型薬物に比べて膜透過速度が遅くなる。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】pH分配仮説と Fickの第一法則。\n4（誤り・正解肢）：脂溶性の高い非イオン型（分子型）薬物は分配係数 K が高く、イオン型に比べて膜透過速度は「速い」。',
+      },
+      {
+        id: 'PHARM-Q4',
+        subject: '薬剤学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '生体膜輸送担体（トランスポーター）の分類および機能に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'P-糖タンパク質（P-gp）は一次性能動輸送担体であり、ATPの加水分解エネルギーを直接利用して多様な脂溶性薬物を細胞外へ排出する。',
+          'P-糖タンパク質（P-gp）は小腸上皮細胞の管腔側膜（刷子縁膜）に発現しており、薬物の消化管吸収を制限するバリアとして機能する。',
+          '胃壁細胞に存在する H⁺/K⁺-ATPase（プロトンポンプ）は、二次性能動輸送により Na⁺ 濃度勾配を利用して H⁺ を胃腔内へ分泌する。',
+          '脳毛細血管内皮細胞（血液脳関門：BBB）の管腔側膜に発現する P-gp は、中枢神経系への薬物移行を制限する。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】一次性能動輸送（ATP直接利用）と二次性能動輸送の識別。\n3（誤り・正解肢）：H⁺/K⁺-ATPase は ATP の加水分解エネルギーを直接利用する「一次性能動輸送」。',
+      },
+      {
+        id: 'PHARM-Q5',
+        subject: '薬剤学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '担体介在輸送（ミカエリス・メンテン式に従う輸送）の解析に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '薬物濃度 C がミカエリス定数 Km に比べて著しく小さいとき（C ≪ Km）、輸送速度 v は薬物濃度 C に比例する（1次速度過程）。',
+          '薬物濃度 C がミカエリス定数 Km に比べて著しく大きいとき（C ≫ Km）、輸送速度 v は最大輸送速度 Vmax に近づき一定となる（0次速度過程）。',
+          '薬物濃度 C ＝ Km のとき、輸送速度 v は最大輸送速度 Vmax の 1/2 となる。',
+          '競合阻害薬が共存すると、基質薬物のみかけの最大輸送速度 Vmax は著しく低下するが、みかけの Km 値は変化しない。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】競合阻害における Vmax・Km の変化。\n4（誤り・正解肢）：競合阻害では Vmax は変化せず、みかけの Km が増大（上昇）する。Vmax が低下するのは非競合阻害。',
+      },
+
+      // 4. 統計学・データサイエンス (Q1〜Q5)
+      {
+        id: 'STAT-Q1',
+        subject: '統計学・データサイエンス',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '医療・薬学データにおける尺度水準の判別に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '薬物の副作用の有無や患者の性別（1：男性、2：女性）は、数値の大きさに意味があるため「順序尺度」に分類される。',
+          '臨床試験における痛みの程度を評価する11段階の数値的評価スケール（NRS：0〜10）は、間隔が等しいため「間隔尺度」に分類される。',
+          '体温（℃）は「0℃と10℃の差」と「10℃と20℃の差」が等しいため「間隔尺度」に分類されるが、「20℃は10℃の2倍の熱さ」とはいえない。',
+          '患者の体重（kg）や血清コレステロール値（mg/dL）は、絶対的なゼロ点が存在しないため「間隔尺度」に分類される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】4つの尺度水準（名義・順序・間隔・比例）。\n1：性別は「名義尺度」。\n2：0〜10の痛みスコア等の段階評価は「順序尺度」。\n3：正しい。摂氏温度は間隔尺度。\n4：体重・血清濃度は絶対ゼロ点があり「比例尺度」。',
+      },
+      {
+        id: 'STAT-Q2',
+        subject: '統計学・データサイエンス',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '統計学的仮説検定における p 値および過誤に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '有意水準 α ＝ 0.05 にて p ＜ 0.05 となり帰無仮説を棄却した場合、第一種の過誤（αエラー）が発生する可能性は完全に排除される。',
+          'p ＞ 0.05 となり帰無仮説を棄却できなかった場合、「2群間に差がないこと（同等性）」が統計学的に証明されたことになる。',
+          'p 値が小さければ小さいほど、その薬物の臨床的な効果強度（薬理作用の強さ）が大きいことを意味する。',
+          '実際には2群間に差が存在する（帰無仮説が偽である）にもかかわらず、検定において有意差なし（p ＞ 0.05）と判定して帰無仮説を棄却しない誤りを「第二種の過誤（βエラー）」と呼ぶ。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】p 値の解釈と第一種/第二種の過誤。\n1：α の確率で第一種の過誤は起こり得る。\n2：p ＞ 0.05 は「差がないことの証明」ではない。\n3：p 値は効果量の大きさではない。\n4：正しい。真に差があるのに棄却しない誤りが第二種の過誤（βエラー）。',
+      },
+      {
+        id: 'STAT-Q3',
+        subject: '統計学・データサイエンス',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '3群以上の母平均の比較および多重比較検定に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '3群以上の平均値を比較する際に Student の t 検定を繰り返し行うと、全体として第一種の過誤（αエラー）が生じる確率が高くなるため、分散分析（ANOVA）を行う。',
+          '分散分析（ANOVA）において有意差が認められた場合、具体的にどの群間に有意差があるかを特定するためには多重比較検定を実施する必要がある。',
+          '対照群（コントロール群）を設定し、対照群と各治療群（対照 vs 投与群A、対照 vs 投与群B）のみを比較する多重比較検定手法として Dunnett 検定が用いられる。',
+          'すべての群間の総当たり比較を行う Tukey 検定は、対照群との比較のみを行う Dunnett 検定よりも検出力が高く、αエラーをより厳密に制御できる。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】Dunnett 検定と Tukey 検定の使い分け。\n4（誤り・正解肢）：対照群との比較のみを行う場合、総当たりの Tukey 検定より Dunnett 検定の方が検出力が高い。',
+      },
+      {
+        id: 'STAT-Q4',
+        subject: '統計学・データサイエンス',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '以下の2つの臨床研究データに適用すべき最も適切な統計検定手法の組み合わせはどれか。\n【データⅠ】同一の降圧薬服用患者 20 名における「投与前」と「投与 4 週後」の自覚症状（5段階の順序尺度：1〜5）の比較\n【データⅡ】高脂血症患者 100 名における「性別（男性・女性）」と「心筋梗塞の発症有無（あり・なし）」の関連性の比較',
+        choices: [
+          '【データⅠ】Wilcoxon の符号付順位検定 ／ 【データⅡ】χ²（カイ二乗）検定',
+          '【データⅠ】Mann-Whitney の U 検定 ／ 【データⅡ】χ²（カイ二乗）検定',
+          '【データⅠ】Paired t（対応のあるt）検定 ／ 【データⅡ】Fisher の正確確率検定',
+          '【データⅠ】Wilcoxon の順位和検定 ／ 【データⅡ】Student の t 検定',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】対応の有無・尺度水準に基づく検定選択。\n1：正しい。データⅠは「対応あり・順序尺度」なので Wilcoxon の符号付順位検定、データⅡは「名義尺度×名義尺度」なので χ² 検定。',
+      },
+      {
+        id: 'STAT-Q5',
+        subject: '統計学・データサイエンス',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '新規抗癌剤の生存期間に対する影響を評価するために Cox 比例ハザード分析を行った。ハザード比（HR）および 95% 信頼区間（CI）に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'Cox 比例ハザード分析は、患者背景（年齢、性別、病期など）の複数の共変量を同時に調整して生存期間への影響を評価できる多変量解析手法である。',
+          '既存治療群に対する新規治療群の死亡ハザード比が 0.60 であり、95%信頼区間が 0.45〜0.80 であった場合、新規治療によって死亡リスクが統計学的に有意に 40% 低減したと解釈できる。',
+          '新規治療群のハザード比の 95% 信頼区間が 0.85〜1.35 であった場合、上限が 1.0 を超えているため新規治療群の死亡リスクが有意に増加したと判定する。',
+          'ハザード比は、単位時間におけるイベント（死亡や発症）の発生率の比を表す指標である。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】ハザード比の 95% 信頼区間が 1.0 を跨ぐか否かの判定。\n3（誤り・正解肢）：95% CI が 0.85〜1.35 のように 1.0 を挟んでいる場合、統計学的な有意差なしと判定する。',
+      },
+
+      // 5. 生体情報伝達学 (Q1〜Q5)
+      {
+        id: 'SIG-Q1',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'Gタンパク質共役型受容体（GPCR）の分類および共役するGタンパク質と細胞内効果器に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'アドレナリン α1 受容体は Gi タンパク質共役型受容体であり、アデニル酸シクラーゼを抑制して cAMP 量を減少させる。',
+          'ヒスタミン H2 受容体は Gs タンパク質共役型受容体であり、アデニル酸シクラーゼを活性化して cAMP 量を増加させる。',
+          'セロトニン 5-HT2 受容体は Gs タンパク質共役型受容体であり、プロテインキナーゼ A（PKA）を活性化する。',
+          'ドパミン D2 受容体は Gq タンパク質共役型受容体であり、ホスホリパーゼ C（PLC）を活性化する。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】主要GPCRサブタイプと共役するGタンパク質（Gs、Gi、Gq）および下流効果器の対応関係。\n1：α1 は Gq（PLC活性化）、Gi 共役型は α2。\n2：正しい。H2 は Gs 共役型で AC を活性化して cAMP を増加させ、PKA を活性化。\n3：5-HT2 は Gq（PLC活性化で IP3・DAG 増加）。Gs は 5-HT4。\n4：D2 は Gi 共役型で AC を抑制。',
+      },
+      {
+        id: 'SIG-Q2',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'Gq タンパク質共役型受容体が刺激された際に細胞内で引き起こされるシグナル伝達カスケードに関する記述のうち、正しいものはどれか。',
+        choices: [
+          'Gq α サブユニット（αq-GTP）がアデニル酸シクラーゼを直接活性化し、ATP から cAMP を産生する。',
+          'ホスホリパーゼ C（PLC）が細胞膜のホスファチジルイノシトール二リン酸（PIP₂）を加水分解し、イノシトール三リン酸（IP₃）とジアシルグリセロール（DAG）を生成する。',
+          '生成した IP₃ は細胞膜上の電位依存性 Ca²⁺ チャネルに結合し、細胞外から細胞質内へ Ca²⁺ を流入させる。',
+          'ジアシルグリセロール（DAG）はプロテインキナーゼ A（PKA）を直接活性化して標的タンパク質をリン酸化する。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】Gq 系の2つのセカンドメッセンジャー（IP₃ による小胞体からの Ca²⁺ 放出と DAG による PKC 活性化）。\n1：αq-GTP は PLC を活性化。\n2：正しい。PLC が PIP₂ を分解し IP₃ と DAG を生成。\n3：IP₃ は小胞体膜上の IP₃ 受容体に結合して Ca²⁺ を放出。\n4：DAG は PKC を活性化（PKA は cAMP で活性化）。',
+      },
+      {
+        id: 'SIG-Q3',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'アセチルコリン（ACh）による血管拡張作用（内皮依存性弛緩）のシグナル伝達機構に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'アセチルコリンが血管平滑筋の M₃ 受容体を直接刺激し、Gs タンパク質を介してプロテインキナーゼ A（PKA）を活性化する。',
+          'アセチルコリンが血管内皮細胞の M₃ 受容体に結合し、Gq タンパク質を介して細胞内 Ca²⁺ 濃度を上昇させ、一酸化窒素（NO）合成酵素（NOS）を活性化する。',
+          '血管内皮で産生された NO は血流に乗って遠隔臓器へ運ばれ、アデニル酸シクラーゼを活性化して cAMP を増加させる。',
+          'NO によって活性化されたグアニル酸シクラーゼが cGMP を増加させ、プロテインキナーゼ A（PKA）を介して血管平滑筋を収縮させる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】血管内皮細胞（M₃/Gq → Ca²⁺/CaM → NOS → NO遊離）と血管平滑筋（GC → cGMP → PKG → 弛緩）の2段階情報伝達。\n1：初期反応は血管内皮細胞の M₃ 受容体（Gq）。\n2：正しい。\n3：NO は局所で血管平滑筋へ拡散し、可溶性グアニル酸シクラーゼを活性化して cGMP を増加。\n4：cGMP は PKG を活性化して血管平滑筋を弛緩（拡張）させる。',
+      },
+      {
+        id: 'SIG-Q4',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'ヒスタミン受容体のサブタイプおよび各器官における生理作用に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'ヒスタミン H₁ 受容体は Gq タンパク質共役型受容体であり、気管支平滑筋や腸管平滑筋を収縮させる。',
+          '血管内皮細胞の H₁ 受容体が刺激されると、NO 産生が促進されて血管平滑筋が弛緩（血管拡張）する。',
+          '皮膚の知覚神経末端に存在する H₁ 受容体が刺激されると、中枢へ痒みの神経伝達が引き起こされる。',
+          '胃壁細胞の H₂ 受容体は Gi タンパク質共役型受容体であり、cAMP 量を減少させることで胃酸分泌を抑制する。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】ヒスタミン H₁（Gq）と H₂（Gs：cAMP上昇 → プロトンポンプ活性化 → 胃酸分泌促進）の比較。\n4（誤り・正解肢）：胃壁細胞の H₂ 受容体は Gs 共役型であり、cAMP 増加・PKA 活性化を介して H⁺, K⁺-ATPase を活性化し、胃酸分泌を「促進」する。',
+      },
+      {
+        id: 'SIG-Q5',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '血小板の活性化・凝集機構および各受容体とシグナル伝達に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'トロンボキサン A₂（TXA₂）は TP 受容体（Gs）を刺激し、cAMP 量を増加させて血小板凝集を抑制する。',
+          'セロトニン（5-HT）は 5-HT₁ 受容体（Gi）を刺激し、K⁺ チャネルを開口させて血小板を過分極・安定化させる。',
+          'ADP は P2Y₁₂ 受容体（Gi）を刺激してアデニル酸シクラーゼを抑制し、細胞内 Ca²⁺ 排泄を抑えて血小板凝集を増強する。',
+          '血管内皮細胞が産生するプロスタグランジン I₂（PGI₂）は IP 受容体（Gq）を刺激し、IP₃ を介して細胞内 Ca²⁺ 濃度を上昇させ、血小板凝集を強力に促進する。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】血小板凝集促進（TXA₂/TP/Gq、ADP/P2Y₁₂/Gi）と凝集抑制（PGI₂/IP/Gs）の相互関係。\n1：TXA₂/TP は Gq で凝集促進。\n2：血小板活性化は 5-HT₂（Gq）。\n3：正しい。ADP は P2Y₁₂（Gi）で AC を抑制し凝集を増強。\n4：PGI₂/IP は Gs で cAMP 増加し凝集抑制。',
+      },
+
+      // 6. 生理解剖学 (Q1〜Q6)
+      {
+        id: 'ANAT-Q1',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '骨格筋、心筋および平滑筋の Ca²⁺ 動員機構および収縮・弛緩プロセスの比較に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '骨格筋の筋収縮に必要な Ca²⁺ は、約 50% が細胞外液から、残り 50% が筋小胞体から供給される。',
+          '心筋細胞では、活動電位により T 管膜上の L 型電位依存性 Ca²⁺ チャネル（VDCC）が開口し、流入した Ca²⁺ が筋小胞体上のリアノジン受容体（RyR）を刺激して大量の Ca²⁺ を放出させる（CICR）。',
+          '平滑筋細胞はトロポニン C を有しており、Ca²⁺ がトロポニン C に結合することでアクチンとミオシンの結合阻害が解除されて収縮する。',
+          '骨格筋の弛緩時には、細胞質の Ca²⁺ は主に細胞膜の Na⁺/Ca²⁺ 交換輸送体（NCX）によって細胞外へ汲み出される。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】筋組織における Ca²⁺ 動員とスイッチタンパク質の比較。\n1：骨格筋の Ca²⁺ は 100% 筋小胞体から供給。\n2：正しい。心筋では L 型 VDCC からの Ca²⁺ 流入が RyR を開き大量放出を誘導（CICR）。\n3：平滑筋はトロポニンを持たず、Ca²⁺/カルモジュリン複合体が MLCK を活性化。\n4：骨格筋弛緩時の Ca²⁺ 除去は筋小胞体 Ca²⁺-ATPase による回収。',
+      },
+      {
+        id: 'ANAT-Q2',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '平滑筋の収縮・弛緩反応およびこれに作用する自律神経受容体に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '平滑筋のミオシン頭部をデリン酸化（脱リン酸化）して弛緩をもたらす酵素は、ミオシン軽鎖キナーゼ（MLCK）である。',
+          '血管や気管支の平滑筋細胞において、アドレナリン α₁ 受容体が刺激されると、cAMP 量が増加して平滑筋が弛緩する。',
+          '気管支平滑筋のアドレナリン β₂ 受容体が刺激されると、cAMP 増加および PKA 活性化を介して MLCK が不活性化され、平滑筋が弛緩する。',
+          '消化管平滑筋のアセチルコリン M₃ 受容体が刺激されると、細胞内 Ca²⁺ 濃度が低下して消化管運動が抑制される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】平滑筋収縮・弛緩の酵素調節と自律神経受容体。\n1：脱リン酸化して弛緩させるのはミオシン軽鎖ホスファターゼ（MLCP）。MLCK はリン酸化で収縮。\n2：α₁（Gq）は Ca²⁺ 上昇で収縮。\n3：正しい。β₂（Gs）は cAMP/PKA 経路で MLCK を抑制し弛緩。\n4：M₃（Gq）は Ca²⁺ 上昇で消化管運動を亢進。',
+      },
+      {
+        id: 'ANAT-Q3',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '副腎皮質および副腎髄質から分泌されるホルモンとその構造・分泌層の組み合わせに関する記述のうち、正しいものはどれか。',
+        choices: [
+          '鉱質コルチコイド（アルドステロン）は、副腎皮質の束状層から分泌され、腎臓での Na⁺ 排泄を促進する。',
+          '糖質コルチコイド（コルチゾール）は、下垂体前葉から分泌される ACTH（副腎皮質刺激ホルモン）の制御を受け、副腎皮質の球状層から分泌される。',
+          '副腎アンドロゲンは、副腎皮質の最も内側に位置する網状層から分泌されるステロイドホルモンである。',
+          'カテコールアミン（アドレナリン・ノルアドレナリン）は、副腎皮質から分泌されるステロイド骨格を持つホルモンである。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】副腎皮質3層（球状層：アルドステロン、束状層：コルチゾール、網状層：副腎アンドロゲン）と副腎髄質（カテコールアミン）。\n1：アルドステロンは球状層から分泌され、Na⁺ 再吸収を促進。\n2：コルチゾールは束状層から分泌。\n3：正しい。\n4：カテコールアミンは副腎髄質から分泌されるチロシン誘導体。',
+      },
+      {
+        id: 'ANAT-Q4',
+        subject: '生理解剖学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '糖質コルチコイド（コルチゾール）の生理作用および過剰投与時の副作用に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '糖質コルチコイドは骨格筋のタンパク質合成を強力に促進し、筋肥大を引き起こす。',
+          '糖質コルチコイドは肝臓での糖新生を促進して血糖値を上昇させ、クッシング症候群などの長期過剰状態では体幹部中心に脂肪が沈着する（中心性肥満）。',
+          '糖質コルチコイドは腎尿細管および小腸での Ca²⁺ 再吸収・吸収を亢進させ、高カルシウム血症を引き起こす。',
+          '糖質コルチコイドは副甲状腺ホルモン（PTH）の分泌を強く抑制し、骨芽細胞を活性化して骨密度を上昇させる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】糖質コルチコイドの代謝作用とステロイド性骨粗鬆症。\n1：筋タンパク質分解を促進（筋萎縮）。\n2：正しい。肝糖新生促進で血糖上昇、慢性過剰で中心性肥満。\n3：Ca²⁺ 再吸収・吸収を抑制し血中 Ca²⁺ 低下。\n4：血中 Ca²⁺ 低下に伴い PTH 分泌が増加し、骨吸収亢進・骨形成抑制を起こす。',
+      },
+      {
+        id: 'ANAT-Q5',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '精巣における精子形成のホルモン調節に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '下垂体前葉から分泌される FSH（胞状刺激ホルモン）は、ライディヒ細胞に作用してテストステロンの分泌を促進する。',
+          'ライディヒ細胞から分泌されるテストステロンは、単独で精子形成を完了させ、下垂体前葉からの FSH 分泌のみを選択的に抑制する。',
+          'セルトリ細胞から分泌されるペプチドホルモンであるインヒビンは、視床下部および下垂体前葉に作用して LH（ICSH）の分泌を直接抑制する。',
+          'FSH はセルトリ細胞に作用して精子形成を維持・促進させるとともに、インヒビンの分泌を刺激する。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】精巣におけるライディヒ細胞（LH/ICSH → テストステロン）とセルトリ細胞（FSH → 精子形成・インヒビン）。\n1：ライディヒ細胞を刺激するのは LH。\n2：テストステロンは FSH 存在下で精子形成を促進し、GnRH・LH を抑制。\n3：インヒビンは FSH のみを選択的に抑制。\n4：正しい。',
+      },
+      {
+        id: 'ANAT-Q6',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '女性性周期における性ホルモンの変動およびフィードバック機構に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '卵胞期初期から中期にかけて、卵胞から分泌されるエストロゲン（卵胞ホルモン）は視床下部および下垂体前葉に対して負のフィードバックをかける。',
+          '排卵直前にエストロゲン分泌がピーク（高濃度）に達すると、視床下部・下垂体に対して一時的に「正のフィードバック」に転じ、LH サージが誘発される。',
+          '排卵が起こると破裂した卵胞は黄体へと変化し、黄体からプロゲステロン（黄体ホルモン）とエストロゲンが盛んに分泌される。',
+          'プロゲステロンは子宮内膜を増殖させる増殖期（卵胞期）を誘導し、エストロゲンは子宮内膜を受精卵の着床に適した分泌期（黄体期）へと変化させる。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】エストロゲン（増殖期・排卵直前正のフィードバックで LH サージ）とプロゲステロン（分泌期・着床準備）。\n4（誤り・正解肢）：増殖期を誘導するのはエストロゲン、分泌期へ変化させるのはプロゲステロンで逆。',
+      },
+
+      // 7. 衛生薬学 (Q1〜Q6)
+      {
+        id: 'HYG-Q1',
+        subject: '衛生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '有機リン系殺虫剤（パラチオン等）の体内の代謝的活性化およびアセチルコリンエステラーゼ（AChE）阻害メカニズムに関する記述のうち、正しいものはどれか。',
+        choices: [
+          'パラチオンは体内でそのままの形で AChE のセリン残基をカルバモイル化し、可逆的に酵素活性を阻害する。',
+          'パラチオンはシトクロム P450（CYP）による酸化的脱硫反応（P＝S 結合から P＝O 結合への変換）を受けてパラオキソンとなり、強力な AChE 阻害作用を発現する。',
+          'パラチオン中毒の解毒剤であるプラリドキシムヨウ化メチル（2-PAM）は、カルバモイル化された AChE を脱カルバモイル化して再活性化する。',
+          'カルバリルなどのカルバメート系農薬の中毒時には、AChE を再活性化させるために 2-PAM の大量投与が第一選択となる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】有機リン系（CYP酸化的脱硫 → オクソン体 → リン酸エステル結合で不可逆阻害 → 2-PAM有効）とカルバメート系（カルバモイル化で可逆阻害 → 2-PAM無効）。\n1：パラチオンは代謝活性化を受け、リン酸エステル化で不可逆阻害。\n2：正しい。P＝S → P＝O 変換でパラオキソンに。\n3：2-PAM はリン酸エステル結合を切断。\n4：カルバメート系に 2-PAM は無効。',
+      },
+      {
+        id: 'HYG-Q2',
+        subject: '衛生薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '水銀の化学形（無機水銀、金属水銀、有機水銀）と体内動態および障害に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '無機水銀イオン（Hg²⁺）は脂溶性が非常に高いため血液脳関門（BBB）を容易に通過し、重篤な中枢神経障害を引き起こす。',
+          '金属水銀（Hg⁰）は液体として誤飲した場合に消化管からほぼ 100% 吸収され、致死的な急性腎不全を起こす。',
+          '気化した金属水銀蒸気（Hg⁰）は肺から 70〜80% が吸収され、血液脳関門（BBB）を通過して中枢神経障害を引き起こす。',
+          'メチル水銀（CH₃Hg⁺）は無機水銀に比べて消化管吸収率が著しく低く、ヒトの体内でメタロチオネインと結合して即座に無毒化される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】水銀の化学形による標的臓器・吸収動態。\n1：無機水銀（Hg²⁺）は BBB を通過しにくく腎臓（近位尿細管）障害が主。\n2：液体金属水銀の経口吸収率は極めて低い。\n3：正しい。気化 Hg⁰ は肺から 70〜80% 吸収され BBB を通過して中枢神経障害。\n4：メチル水銀は消化管吸収率が高く、脳へ移行して水俣病を起こす。',
+      },
+      {
+        id: 'HYG-Q3',
+        subject: '衛生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '化学物質の審査及び製造等の規制に関する法律（化審法）における判定試験および「第一種特定化学物質」に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '化審法における化学物質の「生分解性」の判定試験には、コイなどの魚類を用いた試験が用いられる。',
+          '第一種特定化学物質は、「難分解性」「高蓄積性」「人または高次捕食動物への長期毒性」の 3 つの要件をすべて満たす物質である。',
+          '難分解性と高蓄積性を有するが、ヒトへの長期毒性が未解明（不明）である物質は「第二種特定化学物質」に指定される。',
+          'ポリ塩化ビフェニル（PCB）や DDT は、毒性が不明であるため「監視化学物質」に指定されている。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】化審法の判定試験と規制区分。\n1：生分解性は活性汚泥、蓄積性は魚類（コイ等）や log Pow。\n2：正しい。難分解性・高蓄積性・長期毒性の3要件を満たすのが第一種特定化学物質。\n3：長期毒性が未解明なら監視化学物質。\n4：PCB や DDT は第一種特定化学物質。',
+      },
+      {
+        id: 'HYG-Q4',
+        subject: '衛生薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '生体内の活性酸素種（ROS）消去酵素および重金属防御タンパク質「メタロチオネイン」に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'スーパーオキシドジスムターゼ（SOD）は、過酸化水素（H₂O₂）を水（H₂O）と酸素に直接分解する酵素である。',
+          '最も細胞傷害性が強い活性酸素種であるヒドロキシラジカル（・OH）は、過酸化水素（H₂O₂）が Fe²⁺ 等の存在下でフェントン反応を起こすことで生成する。',
+          'メタロチオネインは分子量約 7 kDa の重金属結合タンパク質であり、芳香族アミノ酸を豊富に含むため 280 nm に強い吸収極大を示す。',
+          'メタロチオネインは、体内で主に 6 価クロムや 5 価ヒ素などの多価陰イオンと特異的に結合して無毒化する。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】ROS 消去酵素とメタロチオネインの特徴。\n1：SOD は O₂•⁻ を H₂O₂ と O₂ に変換。H₂O₂ はカタラーゼ・GPx が分解。\n2：正しい。フェントン反応で ・OH が生成。\n3：メタロチオネインは芳香族アミノ酸を含まず 280 nm に吸収極大を示さない。\n4：1価・2価重金属陽イオンと結合。',
+      },
+      {
+        id: 'HYG-Q5',
+        subject: '衛生薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'ある特定の化学物質への曝露と疾病発症の関連性を調べるため、1,000 名の対象者を設定して前向きコホート研究を実施した。曝露あり群 400 名（うち発症者 120 名）、曝露なし群 600 名（うち発症者 90 名）であった。この研究結果における「相対危険度（RR）」および「寄与危険度（AR）」の組み合わせとして正しいものはどれか。',
+        choices: [
+          '相対危険度（RR）：2.0 ／ 寄与危険度（AR）：0.15（人口千対 150）',
+          '相対危険度（RR）：2.0 ／ 寄与危険度（AR）：0.30（人口千対 300）',
+          '相対危険度（RR）：1.33 ／ 寄与危険度（AR）：0.15（人口千対 150）',
+          '相対危険度（RR）：0.50 ／ 寄与危険度（AR）：0.30（人口千対 300）',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】コホート研究における相対危険度（RR）と寄与危険度（AR）の計算。\n曝露あり群罹患率 I_e ＝ 120/400 ＝ 0.30、曝露なし群罹患率 I_0 ＝ 90/600 ＝ 0.15。\nRR ＝ 0.30 / 0.15 ＝ 2.0、AR ＝ 0.30 − 0.15 ＝ 0.15（千対 150）。',
+      },
+      {
+        id: 'HYG-Q6',
+        subject: '衛生薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '疫学研究手法（コホート研究・症例対照研究・横断研究）の分類および特徴に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '横断研究は、ある一時点における要因への曝露と疾病の有無を調べる研究であり、疾病の発生率（罹患率）を直接算出できる。',
+          '症例対照研究は、現在すでに疾病を発症している群（症例）と発症していない群（対照）を集めて過去の曝露歴を調べる後ろ向き研究であり、相対危険度（RR）を直接算出できる。',
+          '前向きコホート研究では、研究開始時点ですでに目的の疾病を発症している患者を中心に集めて将来へ向けて追跡観察を行う。',
+          'コホート研究は要追跡期間が長く費用や労力がかかるが、要因曝露が疾病発症に先行しているか（時間の前後関係・因果性）を明確に検証できる。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】疫学研究デザインの時間軸と指標。\n1：横断研究で得られるのは有病率。\n2：症例対照研究ではオッズ比（OR）を算出。\n3：コホート研究は未発症者を追跡。\n4：正しい。曝露→発症の時間的先行性を検証可能。',
+      },
+
+      // 8. 栄養学 (Q1〜Q5)
+      {
+        id: 'NUTR-Q1',
+        subject: '栄養学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '栄養素の分類、生理機能およびエネルギー産生（利用エネルギー）に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '炭水化物は糖質と食物繊維に分類され、いずれもヒトの消化酵素によって分解されて 4 kcal/g のエネルギーを産生する。',
+          '三大栄養素（エネルギー産生栄養素）のうち、Atwater（アトウォーター）係数による利用エネルギーが最も高いのはタンパク質（7 kcal/g）である。',
+          'タンパク質は健常時には主に体タンパク質（臓器・筋肉など）の合成・維持に利用されるが、飢餓時には体タンパク質が分解されてエネルギー源として利用される。',
+          'ビタミンおよびミネラルは、生体内で直接代謝されて微量のエネルギー（熱量素）を供給する。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】栄養素の役割と Atwater 係数、飢餓時のタンパク質動態。\n1：食物繊維はヒト消化酵素で分解されない。\n2：最も高いのは脂質（9 kcal/g）。アルコールは 7 kcal/g。\n3：正しい。飢餓時には体タンパク質が分解されてエネルギー源や糖新生に動員される。\n4：ビタミン・ミネラルは熱量素ではない。',
+      },
+      {
+        id: 'NUTR-Q2',
+        subject: '栄養学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'ビタミンおよび微量元素の生理作用、欠乏症および過剰症に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ビタミン B₁₂ の欠乏により壊血病が引き起こされ、ビタミン C の欠乏により巨赤芽球性貧血が引き起こされる。',
+          '亜鉛（Zn）はインスリンの構造安定化に関与しており、欠乏すると味覚障害や皮膚炎を引き起こす。',
+          'ヨウ素（I）は甲状腺ホルモンの構成成分であり、欠乏すると甲状腺機能が著しく亢進してバセドウ病を発症する。',
+          '銅（Cu）の欠乏により体内に銅が過剰蓄積してウィルソン病を発症し、フッ素（F）の欠乏により骨軟化症を生じる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】ビタミン・微量元素の欠乏症と過剰症。\n1：B₁₂ 欠乏＝巨赤芽球性貧血、C 欠乏＝壊血病。\n2：正しい。亜鉛欠乏で味覚障害。\n3：ヨウ素欠乏は甲状腺機能低下症・クレチン症。\n4：ウィルソン病は銅過剰症、フッ素欠乏はう蝕。',
+      },
+      {
+        id: 'NUTR-Q3',
+        subject: '栄養学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '保健機能食品制度（特定保健用食品・栄養機能食品・機能性表示食品）に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '特定保健用食品（トクホ）はすべて有効性・安全性の個別審査が必要であり、規格基準に適合するだけで許可される制度は一切存在しない。',
+          '栄養機能食品は、国が定めた規格基準（上限・下限値）に適合していれば、国による個別の審査や届出を行うことなく事業者の責任で表示・販売できる。',
+          '機能性表示食品は、販売開始前に厚生労働大臣による有効性および安全性の個別の許可を受ける必要がある。',
+          '特定保健用食品において、疾病リスク低減表示が認められている関与成分はカルシウム、EPA・DHA、および難消化性デキストリンの 3 種類である。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】保健機能食品 3 分類の制度とトクホの疾病リスク低減表示。\n1：規格基準型トクホも存在。\n2：正しい。栄養機能食品は国への審査・届出不要。\n3：機能性表示食品は販売 60 日前までに消費者庁長官へ届出。\n4：トクホの疾病リスク低減表示はカルシウムと葉酸の 2 種類。',
+      },
+      {
+        id: 'NUTR-Q4',
+        subject: '栄養学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '高カロリー輸液（TPN）の管理および代謝性合併症に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '高浸透圧の輸液を末梢静脈から投与すると血管痛や静脈炎を起こすため、2 週間以上の長期栄養管理では中心静脈（TPN）から投与する。',
+          '高濃度の糖質投与時には補酵素としてビタミン B₁ が多量に消費され、ビタミン B₁ が欠乏するとピルビン酸が代謝されず重篤な乳酸アシドーシスを引き起こす。',
+          '必須脂肪酸の補給に用いる脂肪乳剤は、他の輸液との凝集や配合変化を防ぐため、原則として同一ルートで高濃度糖液と混合して急速投与する。',
+          '長期の飢餓状態にある患者に対して急速に大量の糖質を補給すると、インスリン過剰分泌に伴ってリン（P）、カリウム（K）、マグネシウム（Mg）が細胞内へ急激に移動し、致死的なリフィーディング症候群を引き起こす。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】TPN 管理（ビタミン B₁・脂肪乳剤・リフィーディング症候群）。\n3（誤り・正解肢）：脂肪乳剤は高濃度糖液とは別ルートから単独でゆっくり投与するのが原則。',
+      },
+      {
+        id: 'NUTR-Q5',
+        subject: '栄養学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'ある患者に 1 日あたり「25% グルコース液 1,000 mL」および「10% アミノ酸製剤 500 mL」を含む高カロリー輸液を投与した。この輸液の非タンパクカロリー（kcal）および NPC/N 比として正しい組み合わせはどれか。ただし、糖質のエネルギーを 4 kcal/g、アミノ酸製剤中のタンパク質 6.25 g に窒素（N）が 1 g 含まれるものとし、アミノ酸自体のエネルギーは非タンパクカロリーに含めない。',
+        choices: [
+          '非タンパクカロリー：1,000 kcal ／ NPC/N 比：125',
+          '非タンパクカロリー：1,000 kcal ／ NPC/N 比：200',
+          '非タンパクカロリー：2,500 kcal ／ NPC/N 比：125',
+          '非タンパクカロリー：2,500 kcal ／ NPC/N 比：312.5',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】非タンパクカロリーおよび NPC/N 比の計算。\nグルコース：1,000 mL × 0.25 ＝ 250 g → 250 × 4 ＝ 1,000 kcal。\nタンパク質：500 mL × 0.10 ＝ 50 g → 窒素量 N ＝ 50 / 6.25 ＝ 8.0 g。\nNPC/N 比 ＝ 1,000 / 8.0 ＝ 125。',
+      },
+
+      // 9. 生薬学 (Q1〜Q5)
+      {
+        id: 'CRUDE-Q1',
+        subject: '生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'アルカロイドの構造、生合成経路および含有生薬に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'モルヒネはインドール骨格を有するアルカロイドであり、トリプトファンを前駆体として生合成される。',
+          'ベルベリンは四級アンモニウム塩構造（N⁺）を有する黄色のイソキノリンアルカロイドであり、オウレンおよびオウバクに含有される。',
+          'バッカクの主成分であるエルゴタミンは、フェナントレン骨格を持つイソキノリンアルカロイドである。',
+          'ロートコンに含有されるアトロピンやスコポラミンは、酢酸-マロン酸経路由来のポリケチドアルカロイドである。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】代表的アルカロイド（モルヒネ、ベルベリン、エルゴタミン、アトロピン）の基本骨格・前駆体・含有生薬。\n1：モルヒネはフェナントレン骨格（イソキノリンアルカロイド）でチロシン由来。\n2：正しい。ベルベリンは四級アンモニウム塩構造（N⁺）の黄色イソキノリンアルカロイドで、オウレン・オウバクに含有。\n3：エルゴタミンはインドールアルカロイド（トリプトファン由来）。\n4：アトロピン・スコポラミンはトロパンアルカロイド（オルニチン由来）。',
+      },
+      {
+        id: 'CRUDE-Q2',
+        subject: '生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '日本薬局方の確認試験における呈色反応と、検出対象成分および該当生薬の組み合わせとして、正しいものはどれか。',
+        choices: [
+          'Liebermann-Burchard（リーベルマン・ブルヒャルト）反応 ―― チンピ（フラボノイドの検出）',
+          '塩化鉄(Ⅲ)試液（FeCl₃）反応 ―― ゲンノショウコ（フェノール性水酸基・タンニンの検出）',
+          'マグネシウム・塩酸反応 ―― キキョウ（ステロイド・トリテルペノイドの検出）',
+          '薄層クロマトグラフィー（TLC）標準品ペオノール ―― シャクヤク（モノテルペン配糖体の検出）',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】日局確認試験の呈色反応・検出成分・該当生薬。\n1：Liebermann-Burchard 反応はステロイド・トリテルペノイド（サポニン）の検出で該当生薬はキキョウ。\n2：正しい。FeCl₃ 反応はフェノール性水酸基・タンニンの検出で、ゲンノショウコ（ゲラニイン）の確認試験に用いる。\n3：マグネシウム・塩酸反応はフラボノイドの検出で該当生薬はチンピ。\n4：シャクヤクの TLC 指標標準品はペオニフロリン（ペオノールはボタンピ）。',
+      },
+      {
+        id: 'CRUDE-Q3',
+        subject: '生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '生薬の薬用部位による分類に関する記述のうち、正しい組み合わせはどれか。',
+        choices: [
+          '根 ―― センキュウ',
+          '根茎 ―― オウゴン',
+          '菌核 ―― ブクリョウ',
+          '塊根 ―― ハンゲ',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】地下部生薬における薬用部位の区別。\n1：センキュウは根茎。\n2：オウゴンは根。\n3：正しい。ブクリョウはマツホドの菌核。\n4：ハンゲは塊茎（ブシが塊根）。',
+      },
+      {
+        id: 'CRUDE-Q4',
+        subject: '生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '生薬の健胃薬としての分類（苦味健胃薬 vs 芳香性健胃薬）に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'リュウタン、オウレン、オウバク、センブリはいずれも強い苦味成分を含有する「苦味健胃薬」である。',
+          '苦味健胃薬の苦味成分は味覚を刺激し、反射的に消化液・胃液の分泌を促進する。',
+          'ウイキョウは精油成分（アネトール等）の芳香により胃腸運動を促す「芳香性健胃薬」であり、苦味健胃薬ではない。',
+          'ケイヒ、チンピ、ソウジュツは苦味成分であるセコイリドイド配糖体を主成分とする「苦味健胃薬」に分類される。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】苦味健胃薬と芳香性健胃薬の分類。\n4（誤り・正解肢）：ケイヒ、チンピ、ソウジュツはいずれも芳香性健胃薬に分類される。',
+      },
+      {
+        id: 'CRUDE-Q5',
+        subject: '生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '生薬由来医薬品とその薬効および由来植物に関する記述のうち、正しい組み合わせはどれか。',
+        choices: [
+          'サントニン ―― 由来：ミブヨモギ ―― 薬効：抗マラリア薬',
+          'ピロカルピン ―― 由来：ヤボランジ ―― 薬効：副交感神経興奮薬（縮瞳薬）',
+          'キニジン ―― 由来：キナ ―― 薬効：子宮収縮薬',
+          'ツボクラリン ―― 由来：クラーレ ―― 薬効：抗不整脈薬',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】植物由来医薬品の成分名・由来植物・薬効の対応。\n1：サントニンはミブヨモギ由来で駆虫薬（回虫駆除）。\n2：正しい。ピロカルピンはヤボランジ由来で副交感神経 M 受容体刺激薬（縮瞳薬）。\n3：キニジンはキナ由来で抗不整脈薬。\n4：ツボクラリンはクラーレ由来で非脱分極性骨格筋弛緩薬。',
+      },
+
+      // 10. 微生物学 (Q1〜Q5)
+      {
+        id: 'MICRO-Q1',
+        subject: '微生物学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '原核生物（細菌）、真核生物（真菌・原虫・ヒト等）およびウイルス構造に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '細菌は原核生物であり、核膜に包まれた核と 80S リボソーム（40S＋60S）を有する。',
+          '真菌や原虫は真核生物であり、ミトコンドリアを有し、70S リボソームによりタンパク質を合成する。',
+          'ウイルスは非生物に分類され、細胞構造を持たず、遺伝物質として DNA または RNA のいずれか一方のみを保有する。',
+          '細菌の細胞壁の外側を覆う莢膜（capsule）は、タンパク質合成を担う細胞内小器官である。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】原核生物（70Sリボソーム・核膜なし）、真核生物（80Sリボソーム・核膜あり）、ウイルス（非細胞・DNAまたはRNAどちらか一方）。\n1：細菌は 70S リボソーム。\n2：真菌・原虫は 80S リボソーム。\n3：正しい。\n4：莢膜は細胞壁外側の構造体であり、タンパク質合成はリボソームが担う。',
+      },
+      {
+        id: 'MICRO-Q2',
+        subject: '微生物学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'グラム陽性菌とグラム陰性菌の細胞壁構造に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'グラム陽性菌は外膜（outer membrane）を有し、薄いペプチドグリカン層の中にリポ多糖（LPS）を含んでいる。',
+          'グラム陰性菌は厚いペプチドグリカン層を有し、その層の中にタイコ酸を含んでいる。',
+          'グラム陰性菌の外膜に存在するリポ多糖（LPS）は内毒素（エンドトキシン）として働き、強力なエンドトキシンショックを引き起こす。',
+          '大腸菌（Escherichia coli）は通性嫌気性グラム陽性桿菌であり、芽胞を形成して長期生存する。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】グラム陽性菌とグラム陰性菌の細胞壁構造の違い。\n1：外膜や LPS はグラム陰性菌。\n2：厚いペプチドグリカン層とタイコ酸はグラム陽性菌。\n3：正しい。グラム陰性菌外膜の LPS はエンドトキシン。\n4：大腸菌はグラム陰性桿菌で芽胞非形成。',
+      },
+      {
+        id: 'MICRO-Q3',
+        subject: '微生物学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'ウイルスの構造、ゲノムおよび感染・増殖機構に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'A型インフルエンザウイルスはエンベロープを持たない DNA ウイルスである。',
+          'A型インフルエンザウイルス表面のヘマグルチニン（HA）は、抗インフルエンザ薬オセルタミビルの直接の標的分子である。',
+          'ヒト免疫不全ウイルス（HIV）はエンベロープ RNA ウイルス（レトロウイルス）であり、表面の gp120 を介して宿主の CD4 陽性細胞（ヘルパー T 細胞等）を認識する。',
+          'ノロウイルスおよびアデノウイルスは、脂質二重膜であるエンベロープを保持しているため、消毒用エタノールにより容易に不活化される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】主要ウイルスのエンベロープ・ゲノム・標的分子。\n1：A型インフルエンザウイルスはエンベロープを有する RNA ウイルス。\n2：オセルタミビルの標的はノイラミニダーゼ（NA）。HA はシアル酸結合。\n3：正しい。HIV の gp120 が CD4 に結合。\n4：ノロウイルス・アデノウイルスはノンエンベロープウイルスでアルコール抵抗性。',
+      },
+      {
+        id: 'MICRO-Q4',
+        subject: '微生物学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '寄生虫（原虫および蠕虫）の生物学的分類、宿主および感染経路に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'トキソプラズマは真核単細胞生物（原虫）であり、ネズミが中間宿主、ネコが終宿主である。',
+          'エキノコックスは真核多細胞生物（蠕虫）であり、ネズミが中間宿主、キツネが終宿主である。',
+          'マラリア原虫は真核単細胞生物（原虫）であり、ヒトを含む動物が中間宿主、ハマダラカが終宿主である。',
+          'アニサキスは真核単細胞生物（原虫）であり、キツネの虫卵で汚染された水の経口摂取により感染する。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】主要寄生虫の単細胞/多細胞分類と宿主・感染経路。\n4（誤り・正解肢）：アニサキスは真核多細胞生物（蠕虫・線虫）であり、海産魚介類の生食で感染する。',
+      },
+      {
+        id: 'MICRO-Q5',
+        subject: '微生物学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '感染症治療薬（抗真菌薬・抗ウイルス薬・抗菌薬）とその作用機序の組み合わせに関する記述のうち、正しいものはどれか。',
+        choices: [
+          'アムホテリシン B ―― 真菌の細胞壁 β-1,3-D-グルカン合成を阻害する。',
+          'フルコナゾール ―― 真菌の細胞膜エルゴステロール合成を阻害する。',
+          'ミカファンギン ―― 真菌の細胞膜エルゴステロールに直接結合して膜障害を引き起こす。',
+          'ジドブジン ―― A型インフルエンザウイルスのノイラミニダーゼを阻害する。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】抗真菌薬・抗ウイルス薬の作用機序。\n1：アムホテリシン B は細胞膜エルゴステロールに結合。\n2：正しい。フルコナゾールはエルゴステロール合成を阻害。\n3：ミカファンギンは細胞壁 β-1,3-D-グルカン合成を阻害。\n4：ジドブジンは HIV 逆転写酵素阻害薬。',
+      },
+
+      // 11. 分子生物学 (Q1〜Q5)
+      {
+        id: 'MOLBIO-Q1',
+        subject: '分子生物学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '細胞周期の進行および核あたりの DNA 量の変化に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '細胞周期は G₁期 → G₂期 → S期 → M期の順に進行する。',
+          'DNA の複製（合成）は G₁期に完了し、S期の間は DNA 量は一定に保たれる。',
+          'G₂期および M期前期の細胞における核あたりの DNA 量は、G₁期の細胞の 2 倍になっている。',
+          'M期終期の細胞質分裂が完了しても、DNA 量は G₁期の 2 倍のまま維持される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】細胞周期（G₁ → S → G₂ → M）と核内 DNA 量の推移。\n1：G₁ → S → G₂ → M の順。\n2：DNA 複製は S 期に行われる。\n3：正しい。S 期で複製されるため G₂〜M 期前期の DNA 量は G₁ 期の 2 倍。\n4：細胞質分裂完了で 1 倍に戻る。',
+      },
+      {
+        id: 'MOLBIO-Q2',
+        subject: '分子生物学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'アポトーシス（プログラム細胞死）のシグナル伝達経路に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '外因性（デス受容体）経路では、FasL 等がデス受容体に結合後、アダプター分子を介して開始カスパーゼである「カスパーゼ 8」が活性化される。',
+          '外因性経路では、ミトコンドリアからシトクロム c が細胞質へ放出され、Apaf-1 と結合して DISC を形成する。',
+          '内因性（ミトコンドリア）経路では、開始カスパーゼとして「カスパーゼ 8」のみが直接活性化される。',
+          '実行カスパーゼ（カスパーゼ 3 や 7）は、細胞外からの刺激がなくても常時活性型として細胞質に大量に存在している。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】外因性アポトーシス（デス受容体 → DISC → カスパーゼ 8）と内因性アポトーシス（ミトコンドリア → シトクロム c / Apaf-1 → アポトーソーム → カスパーゼ 9）。\n1：正しい。\n2：シトクロム c 放出と Apaf-1 結合は内因性経路でアポトーソームを形成。\n3：内因性経路の開始カスパーゼはカスパーゼ 9。\n4：実行カスパーゼは通常不活性型プロカスパーゼとして存在。',
+      },
+      {
+        id: 'MOLBIO-Q3',
+        subject: '分子生物学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'DNA 複製の分子機構に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'DNA ポリメラーゼによる新生鎖の合成方向は、常に 5\' 末端から 3\' 末端の方向（5\' → 3\'）である。',
+          'DNA ポリメラーゼが DNA 合成を開始するためには、プライマーゼによって合成される短い RNA プライマーが必要である。',
+          'ラギング鎖では複製フォークの進行方向と逆向きに非連続的な合成が行われ、岡崎フラグメントが形成される。',
+          '岡崎フラグメントの RNA プライマーが除去された後の DNA 断片同士のニック結合（ホスホジエステル結合）は、DNA ヘリカーゼによって触媒される。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】DNA 複製の方向性・プライマー・岡崎フラグメント連結酵素。\n4（誤り・正解肢）：DNA 断片同士を連結するのは DNA リガーゼ（DNA ヘリカーゼは二本鎖の巻き戻し・解離）。',
+      },
+      {
+        id: 'MOLBIO-Q4',
+        subject: '分子生物学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '真核生物の転写および mRNA プロセッシングに関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'RNA ポリメラーゼは、転写開始にあたって RNA プライマーを必要とせず、直接 DNA 鋳型から RNA を合成できる。',
+          '原核生物では核膜が存在しないため、mRNA の転写が完了するのを待たずにリボソームによる翻訳が同時に平行して進行する。',
+          '真核生物の一次転写産物（hnRNA）は、核内でスプライシングを受けてイントロンが除去された後、成熟 mRNA となる。',
+          '真核生物の mRNA プロセッシングにおいて、5\' 末端にはポリ A テール（ポリアデニル化）が付加され、3\' 末端にはキャップ構造が形成される。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】真核生物の mRNA プロセッシング（5\' 末端にキャップ構造、3\' 末端にポリ A テール）。\n4（誤り・正解肢）：5\' 末端と 3\' 末端の修飾が逆。',
+      },
+      {
+        id: 'MOLBIO-Q5',
+        subject: '分子生物学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '代表的な遺伝子疾患の病因および遺伝様式に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ダウン症（21 トリソミー）は常染色体優性遺伝疾患であり、体細胞の総染色体数は 45 本である。',
+          '鎌状赤血球症は、ヘモグロビン β 鎖の 6 番目のアミノ酸であるグルタミン酸がバリンへ置換された点変異疾患である。',
+          '血友病 A は血液凝固第 IX 因子の欠損による疾患であり、常染色体劣性遺伝形式をとる。',
+          'ハンチントン病は常染色体劣性遺伝形式をとり、huntingtin 遺伝子内の ATG 配列の欠損が原因である。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】主要遺伝子疾患の分子病態と遺伝様式。\n1：21 トリソミーは総染色体数 47 本。\n2：正しい。鎌状赤血球症は Hb β 鎖 6 番目の Glu → Val 置換。\n3：血友病 A は第 VIII 因子の異常で X 連鎖潜性（劣性）。\n4：ハンチントン病は常染色体顕性（優性）で CAG リピート異常伸長。',
+      },
+
+      // 12. 生命有機化学 (Q1〜Q5)
+      {
+        id: 'ORGCHEM-Q5',
+        subject: '生命有機化学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'カルボニル化合物（アルデヒド・ケトン）の求核付加反応性における構造的要因に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ケトンはアルデヒドに比べて、カルボニル炭素に対する求核攻撃を受けやすい。',
+          'アルキル基は電子供与性を持つため、ケトンのカルボニル炭素の正電荷密度はアルデヒドよりも小さくなり、求核試薬に対する反応性が低下する。',
+          'ホルムアルデヒド（HCHO）は立体障害が大きいため、アセトン（CH₃COCH₃）よりも求核付加反応の速度が著しく遅い。',
+          'カルボニル基への求核付加反応において、カルボニル炭素の混成軌道は sp³ 軌道から sp² 軌道へと変化する。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】カルボニル化合物の求核付加反応性（アルデヒド ＞ ケトン）と混成軌道変化（sp² → sp³）。\n1：アルデヒドの方が求核付加を受けやすい。\n2：正しい。アルキル基の電子供与性でカルボニル炭素の正電荷密度が下がり反応性が低下。\n3：ホルムアルデヒドは立体障害が小さく最も反応が速い。\n4：sp² から sp³ 混成軌道へ変化する。',
+      },
+
+      // 13. 生体情報伝達学 (Q1〜Q5)
+      {
+        id: 'SIG-21-Q1',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'Gタンパク質共役型受容体（GPCR）のサブタイプ分類および情報伝達系に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'アドレナリン α₁ 受容体は Gi タンパク質共役型受容体であり、アデニル酸シクラーゼ（AC）を抑制して cAMP を減少させる。',
+          'ヒスタミン H₂ 受容体は Gs タンパク質共役型受容体であり、アデニル酸シクラーゼ（AC）を活性化して cAMP を増加させる。',
+          'プロスタノイド TP 受容体（TXA₂ 受容体）は Gs タンパク質共役型受容体であり、気管支平滑筋や血小板を強力に弛緩させる。',
+          'ドパミン D₂ 受容体は Gq タンパク質共役型受容体であり、ホスホリパーゼ C（PLC）を活性化して IP₃ を増加させる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】GPCRの3大タイプ（Gs：AC活性化/cAMP増、Gi：AC抑制/cAMP減、Gq：PLC活性化/IP₃増）と各受容体サブタイプの1対1照合。\n1：アドレナリン α₁ 受容体は Gq 共役型（Gi 共役型は α₂）。\n2：正しい。ヒスタミン H₂ 受容体は Gs 共役型で AC を活性化して cAMP を増加させ、PKA を介して胃酸分泌等を促進する。\n3：TP 受容体は Gq 共役型で収縮・凝集促進（Gs 共役型で弛緩・抑制は IP 受容体）。\n4：ドパミン D₂ 受容体は Gi 共役型（Gs 共役型は D₁）。',
+      },
+      {
+        id: 'SIG-21-Q2',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'Gq タンパク質共役型受容体（GPCR）が刺激された際に細胞内で生じる連鎖的反応に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'αq-GTP がアデニル酸シクラーゼ（AC）を直接活性化し、ATP から cAMP を生成する。',
+          '活性化されたホスホリパーゼ C（PLC）が膜リン脂質 PIP₂ を分解し、セカンドメッセンジャーである IP₃ と DG（DAG）を生成する。',
+          'イノシトール三リン酸（IP₃）は、細胞膜の電位依存性 Ca²⁺ チャネルに結合して細胞外からの Ca²⁺ 流入を引き起こす。',
+          '解離した Gq の βγ サブユニットが K⁺ チャネルを開口させ、膜電位を過分極させて興奮性を抑制する。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】Gq 系のセカンドメッセンジャー経路（PLC → PIP₂ 分解 → IP₃ による小胞体からの Ca²⁺ 放出 ＆ DG による PKC 活性化）。\n1：AC を活性化するのは Gs タンパク質（αs-GTP）。\n2：正しい。αq-GTP は PLC を活性化し、PIP₂ を IP₃ と DG（DAG）へ分解する。\n3：IP₃ は小胞体膜上の IP₃ 受容体に結合して小胞体内の Ca²⁺ を放出させる。\n4：βγ サブユニットによる K⁺ チャネル開口促進・過分極は Gi/o 系の特徴。',
+      },
+      {
+        id: 'SIG-21-Q3',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'アセチルコリン（ACh）の投与によって誘発される内皮依存性血管拡張反応のシグナル伝達機序に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ACh が血管平滑筋細胞の M₃ 受容体に直接結合し、Gs タンパク質を介して PKA を活性化することで平滑筋を弛緩させる。',
+          'ACh が血管内皮細胞の M₃ 受容体に結合し、Gq 系を介した Ca²⁺ 濃度上昇により NO 合成酵素（eNOS）が活性化されて一酸化窒素（NO）が遊離する。',
+          '遊離した NO は血管平滑筋へ拡散し、アデニル酸シクラーゼを活性化して cAMP を増加させる。',
+          'NO によって活性化されたプロテインキナーゼ A（PKA）がミオシン軽鎖キナーゼ（MLCK）をリン酸化して血管を収縮させる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】血管内皮細胞（M₃/Gq → eNOS 活性化 → NO 遊離）と血管平滑筋細胞（sGC 活性化 → cGMP 増 → PKG 活性化 → 弛緩）の 2 段階機構。\n1：内皮細胞を介した間接的拡張作用。\n2：正しい。内皮細胞の M₃（Gq）刺激 → Ca²⁺ 上昇 → eNOS 活性化 → NO 産生・遊離。\n3：NO は可溶性グアニル酸シクラーゼ（sGC）を活性化して cGMP を増加させる。\n4：cGMP によって活性化された PKG が血管平滑筋を弛緩（拡張）させる。',
+      },
+      {
+        id: 'SIG-21-Q4',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'ヒスタミンの臓器別作用および受容体サブタイプに関する記述のうち、正しいものはどれか。',
+        choices: [
+          '気管支平滑筋の H₁ 受容体（Gq）が刺激されると、細胞内 Ca²⁺ 濃度が上昇して気管支が収縮する。',
+          '胃壁細胞の H₁ 受容体（Gq）が刺激されると、イノシトール三リン酸（IP₃）が増加して胃酸分泌が促進される。',
+          '血管内皮細胞の H₂ 受容体（Gs）が刺激されると、cAMP が増加して知覚神経末端の痒みが抑制される。',
+          'ヒスタミン H₃ 受容体は Gs タンパク質共役型であり、中枢神経系でヒスタミンの遊離を促進する。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】ヒスタミン H₁ 受容体（Gq：気管支・腸管平滑筋収縮、痒み等）と H₂ 受容体（Gs：胃酸分泌促進）の整理。\n1：正しい。H₁ 受容体は Gq 共役型であり、気管支や腸管平滑筋を収縮させる。\n2：胃酸分泌促進に関わるのは胃壁細胞の H₂ 受容体（Gs 共役型）。\n3：痒みに関わるのは知覚神経末端の H₁ 受容体。\n4：H₃ および H₄ 受容体は Gi/o タンパク質共役型。',
+      },
+      {
+        id: 'SIG-21-Q5',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '血小板の活性化・凝集機構および凝集抑制機構に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'トロンボキサン A₂（TXA₂）は血小板の TP 受容体（Gq 共役型）に結合し、IP₃ 産生を介して小胞体からの Ca²⁺ 放出を促し凝集を促進する。',
+          'ADP は血小板の P2Y₁₂ 受容体（Gi 共役型）に結合し、アデニル酸シクラーゼを抑制して cAMP を減少させ、凝集を促進する。',
+          'セロトニンは血小板の 5-HT₂ 受容体（Gq 共役型）に結合し、細胞内 Ca²⁺ 濃度を上昇させて血小板の形態変化と凝集を増強する。',
+          '血管内皮細胞が産生するプロスタグランジン I₂（PGI₂）は血小板の IP 受容体（Gi 共役型）に結合し、cAMP を減少させて血小板凝集を強力に抑制する。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】血小板凝集の促進系（TP/Gq, 5-HT₂/Gq, P2Y₁₂/Gi）と抑制系（IP/Gs → cAMP 上昇 → Ca²⁺ 低下）。\n1〜3：いずれも正しい記述。\n4（誤り・正解肢）：PGI₂ が結合する IP 受容体は Gs タンパク質共役型であり、AC を活性化して cAMP を「増加」させ、血小板凝集を抑制する。',
+      },
+
+      // 14. 統計学・データサイエンス (Q1〜Q5)
+      {
+        id: 'STAT-22-Q1',
+        subject: '統計学・データサイエンス',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '医療・薬学におけるデータの尺度水準（名義・順序・間隔・比例）の分類に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '患者の性別（1：男性、2：女性）や副作用の有無は、数値の大きさに順序があるため「順序尺度」に分類される。',
+          '臨床試験で用いられる 0 から 10 までの 11 段階の数値的評価スケール（NRS 痛みスコア）は、目盛りの間隔が等しいため「間隔尺度」に分類される。',
+          '摂氏温度（℃）は「10℃と20℃の差」に意味があるが「20℃は10℃の2倍熱い」とは言えないため「間隔尺度」に分類される。',
+          '患者の体重（kg）や収縮期血圧（mmHg）は、絶対的な 0 点が存在しないため「間隔尺度」に分類される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】4 種類の尺度水準の定義（名義・順序・間隔・比例）。\n1：性別や副作用の有無は「名義尺度」。\n2：0〜10 の痛みスコア等の段階評価は「順序尺度」。\n3：正しい。摂氏温度は間隔に意味があるが絶対ゼロ点を持たない「間隔尺度」。\n4：体重・血圧などは絶対ゼロ点を持つ「比例（比率）尺度」。',
+      },
+      {
+        id: 'STAT-22-Q2',
+        subject: '統計学・データサイエンス',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '統計学的仮説検定における p 値および過誤（第一種・第二種のエラー）に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '有意水準 α ＝ 0.05 にて p ＜ 0.05 となり帰無仮説を棄却した場合、本当は差がないのに誤って「差がある」と判断する第一種の過誤（αエラー）が生じる可能性は完全にゼロになる。',
+          'p ＞ 0.05 となり帰無仮説を棄却できなかった場合、統計学的に「2 群の母平均に差がないこと（同等性）」が厳密に証明されたことになる。',
+          'p 値の数値が小さければ小さいほど、その新薬の薬理作用や臨床効果の強度（効果量）が大きいことを意味する。',
+          '実際には 2 群間に差が存在する（帰無仮説が偽である）にもかかわらず、検定において有意差なし（p ＞ 0.05）と判定して帰無仮説を棄却しない誤りを「第二種の過誤（βエラー）」と呼ぶ。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】p 値の解釈と第一種過誤（αエラー）・第二種過誤（βエラー）。\n1：α の確率で第一種の過誤が起こる可能性は残る。\n2：p ＞ 0.05 は「差がないことの証明」ではない。\n3：p 値は効果量の大きさではない。\n4：正しい。真に差があるのに棄却しない誤りが第二種の過誤（βエラー）。',
+      },
+      {
+        id: 'STAT-22-Q3',
+        subject: '統計学・データサイエンス',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '3 群以上の母平均の比較および多重比較検定（Dunnett 検定 vs Tukey 検定）に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '3 群以上の平均値を比較する際に Student の t 検定を繰り返し行うと、全体として第一種の過誤（αエラー）が生じる確率が高くなるため、まず分散分析（ANOVA）を行う。',
+          '一元配置分散分析（ANOVA）において p ＜ 0.05 となり有意差が認められた場合、具体的にどの群とどの群の間に有意差があるかまでを特定することができる。',
+          '特定の基準となる対照群（コントロール群）を設定し、対照群と他のすべての治療群（対照 vs 投与群A、対照 vs 投与群B）のみを比較する多重比較検定手法として Dunnett（ダネット）検定が用いられる。',
+          'すべての群間の組み合わせ（A-B、B-C、C-A）を総当たりで比較する多重比較検定手法として Tukey（テューキー）検定が用いられる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】分散分析（ANOVA）の限界と多重比較検定（Dunnett vs Tukey）の使い分け。\n1：正しい。\n2（誤り・正解肢）：分散分析（ANOVA）では「どこかに差があるか」は分かるが、「具体的にどの 2 群間に差があるか」までは特定できないため多重比較検定を行う。\n3〜4：いずれも正しい記述。',
+      },
+      {
+        id: 'STAT-22-Q4',
+        subject: '統計学・データサイエンス',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '以下の 2 つの臨床研究データに適用すべき最も適切な統計検定手法の組み合わせとして正しいものはどれか。\n【データⅠ】同一の降圧薬服用患者 20 名における「投与前」と「投与 4 週後」の自覚症状（5 段階の順序尺度：1〜5）の比較\n【データⅡ】高脂血症患者 100 名における「性別（男性・女性）」と「心筋梗塞の発症有無（あり・なし）」の関連性の比較',
+        choices: [
+          '【データⅠ】Paired t（対応のあるt）検定 ／ 【データⅡ】Student の t 検定',
+          '【データⅠ】Wilcoxon の符号付順位検定 ／ 【データⅡ】χ²（カイ二乗）検定',
+          '【データⅠ】Mann-Whitney の U 検定 ／ 【データⅡ】χ²（カイ二乗）検定',
+          '【データⅠ】Wilcoxon の順位和検定 ／ 【データⅡ】Fisher の正確確率検定',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】対応の有無・尺度水準に基づく検定手法の選択。\nデータⅠは「対応あり・順序尺度」なので Wilcoxon の符号付順位検定。\nデータⅡは「名義尺度×名義尺度」の関連性なので χ²（カイ二乗）検定。\n2：正しい組み合わせ。',
+      },
+      {
+        id: 'STAT-22-Q5',
+        subject: '統計学・データサイエンス',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: 'Cox 比例ハザード分析（生存時間解析）によって算出されたハザード比（HR）および 95% 信頼区間（CI）に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'Cox 比例ハザード分析は、患者背景（年齢、性別、病期など）の複数の交絡因子を同時に調整して生存期間への影響を評価できる多変量解析手法である。',
+          '既存治療群に対する新規治療群の死亡ハザード比が 0.65 であり、95% 信頼区間が 0.48〜0.88 であった場合、新規治療によって死亡リスクが統計学的に有意に 35% 低減したと解釈できる。',
+          '新規治療群の死亡ハザード比の 95% 信頼区間が 0.80〜1.25 であった場合、上限が 1.0 を超えているため新規治療群の死亡リスクが有意に増加したと判定する。',
+          'ハザード比（HR）は、ある瞬間におけるイベント（死亡や発症等）の発生率の比を表す指標である。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】ハザード比の 95% 信頼区間が「1.0」を跨ぐか否かの判定。\n1〜2：正しい。\n3（誤り・正解肢）：95% 信頼区間が 0.80〜1.25 のように「1.0」を挟んでいる場合、統計学的な有意差なしと判定する。\n4：正しい。',
+      },
+
+      // 15. 生理解剖学 (Q1〜Q5)
+      {
+        id: 'ANAT-23-Q1',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '骨格系、骨髄および骨代謝調節に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '上腕骨や大腿骨は長骨に分類され、指骨や趾骨は長さが短いため短骨に分類される。',
+          '黄色骨髄は脂肪組織から構成されており、成人の長骨の骨幹に位置して活発な造血機能を行っている。',
+          '甲状腺の傍濾胞細胞（C細胞）から分泌されるカルシトニンは、破骨細胞の活動を直接抑制して骨吸収を抑え、血中 Ca²⁺ 濃度を低下させる。',
+          '骨のリモデリング（再構築）は骨折などの損傷時にのみ誘発され、健常状態の平常時には完全に停止している。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】長骨の定義、赤色/黄色骨髄の造血能、カルシトニンによる破骨細胞直接抑制。\n1：指骨や趾骨は骨幹と両端の骨端を持つため「長骨」に分類される（短骨は手根骨・足根骨など）。\n2：黄色骨髄は脂肪組織で通常の造血機能はない（造血は赤色骨髄）。\n3：正しい。カルシトニンは破骨細胞を直接抑制して骨吸収を抑え、血中 Ca²⁺ 濃度を低下させる。\n4：骨のリモデリングは健常時でも常時行われている。',
+      },
+      {
+        id: 'ANAT-23-Q2',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '神経細胞の静止膜電位および活動電位の発生メカニズムに関する記述のうち、正しいものはどれか。',
+        choices: [
+          '静止膜電位（約 −70 mV）において細胞内が負に帯電する最大の要因は、電位依存性 Na⁺ チャネルを介した Na⁺ の持続的流入である。',
+          '脱分極刺激によって膜電位が閾値に達すると、電位依存性 Na⁺ チャネルが急速に開口して Na⁺ が細胞内へ流入し、過分極が生じる。',
+          '活動電位の再分極（下降相）は、電位依存性 Na⁺ チャネルの不活化と、電位依存性 K⁺ チャネルの開口による K⁺ の細胞外流出によって起こる。',
+          '活動電位のオーバーシュート（膜電位が 0 mV を超えて正に転じる現象）は、細胞外から大量の Cl⁻ が流入することで生じる。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】静止膜電位の形成と活動電位の脱分極・再分極。\n1：静止膜電位が負に保たれる最大の要因は K⁺ 漏洩チャネルからの K⁺ 流出。\n2：Na⁺ 流入による膜電位上昇は「脱分極」。\n3：正しい。Na⁺ チャネルの不活化と K⁺ チャネル開口による K⁺ 流出で再分極が起こる。\n4：オーバーシュートは Na⁺ の急速な細胞内流入による。',
+      },
+      {
+        id: 'ANAT-23-Q3',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '心筋および平滑筋の収縮・弛緩機構および作用薬物に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '心筋細胞では、細胞外から流入した Ca²⁺ がカルモジュリンに結合し、筋小胞体からの Ca²⁺ 放出（CICR）を引き起こす。',
+          '心筋の弛緩時には、Na⁺/K⁺-ATPase が形成する Na⁺ 濃度勾配を利用して、Na⁺/Ca2⁺ 交換体（NCX）が Ca²⁺ を細胞外へ排出する。',
+          '平滑筋にはトロポニンが存在するため、細胞質内に動員された Ca²⁺ は直接トロポニン C に結合してミオシン頭部を活性化する。',
+          '平滑筋において、Ca²⁺・カルモジュリン複合体はミオシン軽鎖ホスファターゼ（MLCP）を直接活性化して平滑筋を収縮させる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】心筋と平滑筋の Ca²⁺ 動員・収縮弛緩機構。\n1：心筋で流入した Ca²⁺ はトロポニン C に結合し、リアノジン受容体を介して CICR を起こす。\n2：正しい。心筋弛緩時に NCX や SERCA によって Ca²⁺ が除去される。\n3：平滑筋にはトロポニンが存在せず、カルモジュリンに結合する。\n4：Ca²⁺・カルモジュリン複合体はミオシン軽鎖キナーゼ（MLCK）を活性化する。',
+      },
+      {
+        id: 'ANAT-23-Q4',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '脊髄の横断面構造、反射弓およびシナプス抑制に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '脊髄の横断面において、中央の H 字型部分を取り巻く外周部分を「灰白質」と呼び、前角・側角・後角に分かれる。',
+          '膝蓋腱反射（伸張反射）は、感覚神経と運動神経が脊髄内で多数の介在ニューロンを介してシナプスを形成する多シナプス反射である。',
+          'シナプス前抑制とは、抑制性介在ニューロンが興奮性ニューロンの「軸索終末」に作用し、Ca²⁺ 流入を抑えて伝達物質の放出量を減らす機構である。',
+          'シナプス後抑制とは、抑制性介在ニューロンが興奮性ニューロンの軸索途中を直接刺激して Na⁺ チャネルを開口させる機構である。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】脊髄構造（中央 H 字 ＝ 灰白質［角］、外周 ＝ 白質［索］）、膝蓋腱反射（単シナプス）、シナプス前抑制。\n1：中央 H 字が灰白質（前角・側角・後角）、外周が白質。\n2：膝蓋腱反射は単シナプス反射。\n3：正しい。抑制性介在ニューロンが軸索終末に作用し、Ca²⁺ 流入を抑えて伝達物質放出を減らす。\n4：シナプス後抑制は後シナプス細胞の樹状突起や細胞体を過分極（IPSP）させる。',
+      },
+      {
+        id: 'ANAT-23-Q5',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '自律神経系の節前・節後線維における神経伝達物質および受容体に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '交感神経および副交感神経の自律神経節において、節前線維から遊離される神経伝達物質はいずれもアセチルコリンであり、N_N 受容体を刺激する。',
+          '運動神経が骨格筋の終板（神経筋接合部）において収縮を引き起こす際に作用するアセチルコリン受容体は N_M 受容体である。',
+          '副腎髄質は発生学的に交感神経節後ニューロンと相同であり、交感神経節前線維から直接支配を受けて N_N 受容体が刺激される。',
+          '温熱性汗腺を支配する交感神経節後線維の末梢終末からはノルアドレナリンが遊離され、アドレナリン α₁ 受容体を刺激する。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】自律神経系の節前・節後線維の伝達物質と汗腺支配交感神経の例外。\n1〜3：いずれも正しい記述。\n4（誤り・正解肢）：温熱性汗腺を支配する交感神経節後線維は例外的に『アセチルコリン』を遊離し、『M₃ 受容体』を刺激する。',
+      },
+
+      // 16. 衛生薬学 (Q1〜Q5)
+      {
+        id: 'HYG-24-Q1',
+        subject: '衛生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '化学物質の生体内代謝および代謝的活性化（発がん性・毒性獲得）に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'カビ毒であるアフラトキシン B₁ は、主に CYP3A4 による 8,9-エポキシ化を受けて究極発がん物質となり、DNA と結合して肝がんを引き起こす。',
+          '有機リン系殺虫剤パラチオンは、体内で CYP による酸化的脱アミノ化反応を受けてパラオキソンとなり、アセチルコリンエステラーゼ（AChE）阻害活性を獲得する。',
+          'グルタチオン抱合は求電子性物質を解毒する反応であり、生体内において活性化反応に働く例外は一切存在しない。',
+          'エタノールは主にミトコンドリアのアルコール脱水素酵素（ADH）により酢酸へと直接 1 段階で代謝される。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】アフラトキシン B₁（CYP3A4 8,9-エポキシ化）およびパラチオン（CYP 酸化的脱硫 P＝S → P＝O）の代謝的活性化。\n1：正しい。\n2：パラチオンは「酸化的脱硫反応（P＝S → P＝O）」でパラオキソンになる。\n3：1,2-ジブロモエタンなど例外的に活性化される場合がある。\n4：エタノールは細胞質の ADH でアセトアルデヒドへ、ミトコンドリアの ALDH2 で酢酸へと代謝される。',
+      },
+      {
+        id: 'HYG-24-Q2',
+        subject: '衛生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '化学物質および環境汚染物質による臓器特異的毒性に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'カドミウム（Cd）は体内でメタロチオネインと結合して（Cd-MT）腎臓へ運ばれ、遠位尿細管に蓄積して糖尿や低分子タンパク尿を引き起こす。',
+          'ベンゼンは未変化体のまま直接造血幹細胞の細胞膜を破壊し、急性白血病を引き起こす。',
+          '除草剤パラコートはポリアミントランスポーターを介して肺胞上皮細胞へ能動的に集積し、活性酸素種（ROS）を大量発生させて致死的な肺線維症を引き起こす。',
+          'ハロタンは代謝物による腎障害を引き起こすが、免疫反応による肝障害（ハロタン肝炎）を起こすことはない。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】パラコートの肺選択集積（肺線維症）とカドミウム・ベンゼン・ハロタンの毒性。\n1：カドミウム（Cd-MT）は「近位尿細管」に蓄積して障害を起こす。\n2：ベンゼンは肝代謝物が骨髄の造血幹細胞を障害する。\n3：正しい。パラコートはポリアミントランスポーターで肺胞上皮に集積し、ROS を発生させて肺線維症を起こす。\n4：ハロタンは免疫反応による肝障害（ハロタン肝炎）も起こす。',
+      },
+      {
+        id: 'HYG-24-Q3',
+        subject: '衛生薬学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '農薬の毒性発現メカニズムおよび中毒時の処置に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'マラチオンやパラチオンなどの有機リン系農薬は、コリンエステラーゼ（AChE）のセリン残基をカルバモイル化して不可逆的に阻害する。',
+          'カルバリルなどのカルバメート系農薬の中毒時には、オキシム製剤であるプラリドキシムヨウ化メチル（2-PAM）の投与が極めて有効である。',
+          '殺鼠剤モノフルオロ酢酸ナトリウムは生体内でモノフルオロクエン酸に代謝され、クエン酸回路のアコニターゼを非競合的に阻害する。',
+          '有機リン中毒時の解毒薬 2-PAM は、アセチルコリン M 受容体に直接拮抗して平滑筋の収縮を強力に抑制する。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】有機リン・カルバメート系農薬とモノフルオロ酢酸塩の毒性機序・解毒処置。\n1：有機リン系はリン酸エステル結合（カルバモイル化はカルバメート系）。\n2：カルバメート系中毒に 2-PAM は無効（アトロピン単独）。\n3：正しい。モノフルオロ酢酸塩はモノフルオロクエン酸となりアコニターゼを阻害する。\n4：2-PAM はリン酸化 AChE を再活性化する薬。',
+      },
+      {
+        id: 'HYG-24-Q4',
+        subject: '衛生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '活性酸素種（ROS）および生体内防御酵素・抗酸化物質に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'スーパーオキシドジスムターゼ（SOD）は、過酸化水素（H₂O₂）を水（H₂O）と酸素分子に直接無毒化する酵素である。',
+          'カタラーゼは鉄（Fe）を含む酵素であり、過酸化水素（H₂O₂）を水と酸素に分解する。',
+          'グルタチオンペルオキシダーゼ（GSH-Px）は銅（Cu）および亜鉛（Zn）を含む酵素であり、スーパーオキシドアニオンを消去する。',
+          '脂質過酸化の連鎖反応において、水溶性のビタミン C が脂質ペルオキシラジカルを直接消去し、脂溶性のビタミン E がそれを再生する。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】ROS 防御酵素の補因子金属（SOD：Cu/Zn, Mn, Fe、カタラーゼ：Fe、GSH-Px：Se）とビタミン E/C の抗酸化連携。\n1：SOD は O₂•⁻ を H₂O₂ と O₂ に変換する。\n2：正しい。カタラーゼは Fe を含み H₂O₂ を水と酸素に分解する。\n3：GSH-Px はセレン（Se）を含む酵素。\n4：脂溶性ビタミン E が脂質ペルオキシラジカルを消去し、水溶性ビタミン C がビタミン E を再生する。',
+      },
+      {
+        id: 'HYG-24-Q5',
+        subject: '衛生薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'メタロチオネインの構造および生理的機能に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'メタロチオネインは分子量約 7 kDa の低分子量金属結合性タンパク質であり、Cd、Hg、Zn などの重金属により遺伝子発現が誘導される。',
+          '構成アミノ酸の約 30% をシステイン残基が占めており、チオール基（−SH）を介して重金属イオンや活性酸素種（ROS）を捕獲する。',
+          '芳香族アミノ酸（トリプトファンやチロシンなど）を豊富に含むため、紫外吸収スペクトルの 280 nm に非常に強い吸収極大を示す。',
+          '平常時には主に亜鉛（Zn²⁺）と結合して存在しており、体内にカドミウム（Cd²⁺）等が侵入すると Zn²⁺ と置換して優先的に捕捉する。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】メタロチオネインの性質（システイン豊富、重金属/ROS 捕捉、芳香族アミノ酸を含まない）。\n1〜2：正しい。\n3（誤り・正解肢）：メタロチオネインは芳香族アミノ酸を全く含まないため、280 nm の紫外吸収極大を示さない。\n4：正しい。',
+      },
+
+      // 生体情報伝達学 (Q1〜Q5)
+      {
+        id: 'SIG-DEC-Q1',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'Gタンパク質共役型受容体（GPCR）のサブタイプ分類および共役するGタンパク質・効果器の組み合わせとして、正しいものはどれか。',
+        choices: [
+          'アドレナリン α₁ 受容体 ―― Gi 共役型 ―― アデニル酸シクラーゼ（AC）抑制',
+          'ヒスタミン H₂ 受容体 ―― Gs 共役型 ―― アデニル酸シクラーゼ（AC）活性化',
+          'ドパミン D₂ 受容体 ―― Gq 共役型 ―― ホスホリパーゼ C（PLC）活性化',
+          'プロスタノイド TP 受容体 ―― Gs 共役型 ―― cAMP 増加による血小板凝集抑制',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】主要GPCRサブタイプと共役Gタンパク質（Gs/Gi/Gq）および効果器の対応。\n1：α₁ は Gq 共役型で PLC 活性化（Gi 共役型は α₂）。\n2：正しい。H₂ は Gs 共役型で AC を活性化して cAMP を増加させる。\n3：D₂ は Gi 共役型で AC 抑制（Gq 共役型は H₁、α₁、M₁/M₃/M₅ など）。\n4：TP 受容体（TXA₂）は Gq 共役型で Ca²⁺ 動員・凝集促進（PGI₂ の IP 受容体が Gs 共役型）。',
+      },
+      {
+        id: 'SIG-DEC-Q2',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'Gq タンパク質共役型受容体が刺激された際に細胞内で進行する情報伝達経路に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'Gq の α サブユニット（αq-GTP）がアデニル酸シクラーゼを活性化し、ATP から cAMP を産生する。',
+          '活性化されたホスホリパーゼ C（PLC）が膜リン脂質 PIP₂ を加水分解し、IP₃ と DG（DAG）を生成する。',
+          '生成した IP₃ は細胞膜の電位依存性 Ca²⁺ チャネルを直接開き、細胞外から Ca²⁺ を流入させる。',
+          'DG（ジアシルグリセロール）はプロテインキナーゼ A（PKA）を活性化して細胞内 Ca²⁺ 濃度を低下させる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】Gq 系カスケード（PLC → PIP₂ 分解 → IP₃ による小胞体からの Ca²⁺ 放出 ＆ DG による PKC 活性化）。\n1：AC 活性化は Gs 系。\n2：正しい。\n3：IP₃ は小胞体膜の IP₃ 受容体に作用して Ca²⁺ を放出。\n4：DG は PKC を活性化（PKA は cAMP で活性化）。',
+      },
+      {
+        id: 'SIG-DEC-Q3',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'アセチルコリン（ACh）による内皮依存性血管拡張作用のシグナル伝達機構に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ACh が血管平滑筋の M₃ 受容体に直接作用し、Gs タンパク質を介して cAMP を増加させることで血管を拡張する。',
+          'ACh が血管内皮細胞の M₃ 受容体に結合し、Gq 系の Ca²⁺ 上昇を介して一酸化窒素合成酵素（eNOS）を活性化し、NO を遊離させる。',
+          '血管内皮から遊離した NO は血管平滑筋細胞内でアデニル酸シクラーゼを活性化し、cAMP 量を増加させる。',
+          'NO によって活性化されたプロテインキナーゼ G（PKG）は、血管平滑筋のミオシン軽鎖キナーゼ（MLCK）を活性化して収縮を起こす。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】血管内皮（M₃/Gq → Ca²⁺/CaM → eNOS → NO）と血管平滑筋（sGC → cGMP → PKG → 弛緩）の連携。\n1：血管平滑筋の直接作用ではなく血管内皮細胞を介する。\n2：正しい。\n3：NO は可溶性グアニル酸シクラーゼ（sGC）を活性化して cGMP を増加。\n4：PKG は脱リン酸化（MLCP 優位・MLCK 抑制）方向へ働いて平滑筋を弛緩させる。',
+      },
+      {
+        id: 'SIG-DEC-Q4',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'ヒスタミン受容体サブタイプとその情報伝達・生理作用に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'ヒスタミン H₁ 受容体は Gq タンパク質共役型であり、気管支平滑筋や腸管平滑筋を収縮させる。',
+          '血管内皮細胞の H₁ 受容体が刺激されると、NO 産生を介して血管平滑筋が弛緩（血管拡張）する。',
+          '皮膚知覚神経末端の H₁ 受容体は、痒みの神経伝達に関与する。',
+          '胃壁細胞の H₂ 受容体は Gi タンパク質共役型であり、cAMP を減少させて胃酸分泌を抑制する。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】H₁（Gq：平滑筋収縮・内皮NO拡張・痒み）と H₂（Gs：胃酸分泌促進）の対比。\n1〜3：いずれも正しい記述。\n4（誤り・正解肢）：胃壁細胞の H₂ 受容体は Gs 共役型であり、cAMP 増加・PKA 活性化を介して胃酸分泌を促進する。',
+      },
+      {
+        id: 'SIG-DEC-Q5',
+        subject: '生体情報伝達学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '血小板の凝集促進および凝集抑制に関わる受容体・シグナル伝達に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'トロンボキサン A₂（TXA₂）は TP 受容体（Gs）を介して cAMP を増加させ、血小板凝集を抑制する。',
+          'ADP は P2Y₁₂ 受容体（Gi）を介してアデニル酸シクラーゼを抑制し、血小板凝集を増強する。',
+          'セロトニン（5-HT）は血小板の 5-HT₂ 受容体（Gi）を介して cAMP を減少させ、凝集を抑制する。',
+          'プロスタグランジン I₂（PGI₂）は IP 受容体（Gq）を介して IP₃ を増加させ、血小板凝集を促進する。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】血小板凝集の促進（TXA₂/TP/Gq、ADP/P2Y₁₂/Gi、5-HT/5-HT₂/Gq）と抑制（PGI₂/IP/Gs → cAMP 増）。\n1：TXA₂/TP は Gq で凝集促進。\n2：正しい。ADP は P2Y₁₂（Gi）で AC を抑制し凝集を増強。\n3：5-HT₂ は Gq で凝集促進。\n4：PGI₂/IP は Gs で cAMP を増加させ凝集を抑制。',
+      },
+
+      // 統計学・データサイエンス (Q1〜Q5)
+      {
+        id: 'STAT-DEC-Q1',
+        subject: '統計学・データサイエンス',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'データの尺度水準（名義・順序・間隔・比例）の分類に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '血液型（A・B・O・AB）や副作用の有無は、数値の大小に順序があるため「順序尺度」である。',
+          '0〜10 までの 11 段階の痛みスコア（NRS）は、目盛りの間隔が等しいため「間隔尺度」である。',
+          '摂氏温度（℃）は差に意味があるが比率（2倍など）に意味がないため「間隔尺度」である。',
+          '体重（kg）や血清クレアチニン値（mg/dL）は、絶対零点を持たないため「間隔尺度」である。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】名義・順序・間隔・比例尺度の識別。\n1：血液型や副作用有無は「名義尺度」。\n2：NRS などの段階評価は「順序尺度」。\n3：正しい。摂氏温度は間隔尺度。\n4：体重や血中濃度は絶対零点を持つ「比例尺度」。',
+      },
+      {
+        id: 'STAT-DEC-Q2',
+        subject: '統計学・データサイエンス',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '仮説検定における p 値および第一種・第二種の過誤に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '有意水準 α ＝ 0.05 で p ＜ 0.05 となり帰無仮説を棄却した場合、第一種の過誤（αエラー）が生じる確率は完全に 0 になる。',
+          'p ＞ 0.05 となり帰無仮説を棄却できなかった場合、2 群間に差がないことが統計学的に証明されたことになる。',
+          'p 値が小さいほど、薬物の臨床的な効果量や作用の強さが大きいことを直接意味する。',
+          '実際には差がある（帰無仮説が偽である）にもかかわらず、有意差なし（p ＞ 0.05）と判定して棄却しない誤りを「第二種の過誤（βエラー）」という。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】p 値の正しい解釈と αエラー（第一種）・βエラー（第二種）の定義。\n1：α の確率で第一種の過誤は起こり得る。\n2：p ＞ 0.05 は差がないことの証明ではない。\n3：p 値はサンプルサイズ等の影響も受け、効果量そのものではない。\n4：正しい。真に差があるのに棄却しない誤りが第二種の過誤（βエラー）。',
+      },
+      {
+        id: 'STAT-DEC-Q3',
+        subject: '統計学・データサイエンス',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '3 群以上の比較における分散分析（ANOVA）および多重比較検定に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '3 群以上の平均値を比較する際に t 検定を繰り返し行うと、全体としての第一種の過誤（αエラー）が増加するため分散分析を用いる。',
+          '分散分析（ANOVA）で有意差が認められた場合、どの 2 群間に有意差があるかまでを特定できるため、多重比較検定は不要である。',
+          '対照群（コントロール群）と各処置群のみを比較する多重比較検定として Dunnett 検定がある。',
+          'すべての群間の総当たり比較を行う多重比較検定として Tukey 検定がある。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】分散分析（ANOVA）と多重比較検定（Dunnett / Tukey）の役割。\n1：正しい。\n2（誤り・正解肢）：ANOVA では全体として差があるかは分かるが、どの群間に差があるかを特定するには多重比較検定が必要。\n3〜4：いずれも正しい記述。',
+      },
+      {
+        id: 'STAT-DEC-Q4',
+        subject: '統計学・データサイエンス',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '次の 2 つのデータに適用すべき統計検定手法の組み合わせとして、最も適切なものはどれか。\n【データⅠ】同一患者群における「投与前」と「投与後」の 5 段階自覚症状スコア（順序尺度）の比較\n【データⅡ】「喫煙の有無（あり・なし）」と「肺がんの有無（あり・なし）」の関連性の検定',
+        choices: [
+          '【データⅠ】Paired t 検定 ／ 【データⅡ】Student の t 検定',
+          '【データⅠ】Wilcoxon の符号付順位検定 ／ 【データⅡ】χ²（カイ二乗）検定',
+          '【データⅠ】Mann-Whitney の U 検定 ／ 【データⅡ】χ²（カイ二乗）検定',
+          '【データⅠ】Wilcoxon の順位和検定 ／ 【データⅡ】対応のある t 検定',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】対応の有無・尺度水準に基づく検定選択。\nデータⅠは「対応あり・順序尺度」なので Wilcoxon の符号付順位検定。\nデータⅡは「名義尺度×名義尺度」の関連性なので χ² 検定。\n2：正しい組み合わせ。',
+      },
+      {
+        id: 'STAT-DEC-Q5',
+        subject: '統計学・データサイエンス',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: 'Cox 比例ハザード分析におけるハザード比（HR）および 95% 信頼区間（CI）に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          'Cox 比例ハザード分析は、複数の共変量（年齢・病期など）を調整して生存期間への影響を評価できる多変量解析手法である。',
+          '対照群に対する治療群のハザード比が 0.60（95% CI：0.45〜0.80）のとき、イベント発生リスクが統計学的に有意に 40% 低下したと解釈できる。',
+          'ハザード比の 95% 信頼区間が 0.85〜1.30 のとき、上限が 1.0 を超えているためリスクが有意に増加したと判定する。',
+          'ハザード比は、単位時間あたりのイベント発生率の比を表す指標である。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】ハザード比の 95% 信頼区間が 1.0 を含むか否かの判定。\n1〜2：正しい。\n3（誤り・正解肢）：95% 信頼区間が 0.85〜1.30 のように 1.0 を挟んでいる場合、統計学的な有意差なしと判定する。\n4：正しい。',
+      },
+
+      // 生理解剖学 (Q1〜Q5)
+      {
+        id: 'ANAT-DEC-Q1',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '骨・骨髄およびカルシウム代謝調節ホルモンに関する記述のうち、正しいものはどれか。',
+        choices: [
+          '指骨や趾骨は長さが短いため短骨に分類される。',
+          '黄色骨髄は脂肪組織からなり、成人の長骨骨幹において活発に造血を行う。',
+          'カルシトニンは甲状腺傍濾胞細胞（C細胞）から分泌され、破骨細胞の活動を直接抑制して血中 Ca²⁺ 濃度を低下させる。',
+          '骨のリモデリングは骨折時にのみ生じ、平常時には停止している。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】指骨・趾骨は長骨、造血は赤色骨髄、カルシトニンによる破骨細胞直接抑制。\n1：指骨・趾骨は長骨に分類される。\n2：黄色骨髄は脂肪組織で通常の造血能はない（造血は赤色骨髄）。\n3：正しい。\n4：骨リモデリングは平常時も常時行われる。',
+      },
+      {
+        id: 'ANAT-DEC-Q2',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '神経細胞の静止膜電位および活動電位の発生機序に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '静止膜電位が細胞内負に保たれる最大の要因は、電位依存性 Na⁺ チャネルからの Na⁺ 流入である。',
+          '脱分極刺激により膜電位が閾値に達すると、電位依存性 Na⁺ チャネルが開口して Na⁺ が流入し、脱分極（オーバーシュート）が生じる。',
+          '活動電位の再分極は、電位依存性 K⁺ チャネルの不活化と Na⁺ 流入の増加によって起こる。',
+          'オーバーシュートは細胞外から Cl⁻ が大量に流入することで生じる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】静止膜電位（K⁺ 流出が主因）、脱分極（Na⁺ 流入）、再分極（Na⁺ 不活化＋K⁺ 流出）。\n1：静止膜電位は K⁺ 漏洩チャネルによる K⁺ 流出が主因。\n2：正しい。Na⁺ 流入で脱分極・オーバーシュートが生じる。\n3：再分極は Na⁺ チャネル不活化と K⁺ チャネル開口による K⁺ 流出で起こる。\n4：オーバーシュートは Na⁺ 流入による。',
+      },
+      {
+        id: 'ANAT-DEC-Q3',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '心筋および平滑筋の収縮・弛緩機構に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '心筋では細胞外から流入した Ca²⁺ がカルモジュリンに結合し、CICR を引き起こす。',
+          '心筋の弛緩時には、Na⁺/Ca²⁺ 交換体（NCX）や筋小胞体 Ca²⁺-ATPase によって細胞質 Ca²⁺ が除去される。',
+          '平滑筋にはトロポニンが存在し、Ca²⁺ がトロポニン C に結合して収縮を開始する。',
+          '平滑筋において Ca²⁺・カルモジュリン複合体はミオシン軽鎖ホスファターゼ（MLCP）を活性化して収縮させる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】心筋（トロポニン C・CICR・NCX/SERCA）と平滑筋（トロポニンなし・Ca²⁺/カルモジュリン → MLCK 活性化）の比較。\n1：心筋で流入した Ca²⁺ はトロポニン C に結合し、リアノジン受容体を介して CICR を起こす。\n2：正しい。\n3：平滑筋にはトロポニンがない。\n4：Ca²⁺・カルモジュリン複合体は MLCK を活性化する。',
+      },
+      {
+        id: 'ANAT-DEC-Q4',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '脊髄の横断面構造、伸張反射およびシナプス抑制に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '脊髄の横断面で中央の H 字型部分が白質、外周部が灰白質である。',
+          '膝蓋腱反射（伸張反射）は多数の介在ニューロンを介する多シナプス反射である。',
+          'シナプス前抑制は、抑制性介在ニューロンが興奮性ニューロンの軸索終末に作用し、Ca²⁺ 流入を抑えて伝達物質放出を減らす機構である。',
+          'シナプス後抑制は、興奮性ニューロンの軸索途中を直接刺激して Na⁺ チャネルを開口させる機構である。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】脊髄（中央 H 字 ＝ 灰白質、外周 ＝ 白質）、膝蓋腱反射（単シナプス）、シナプス前抑制。\n1：中央 H 字が灰白質、外周が白質。\n2：膝蓋腱反射は単シナプス反射。\n3：正しい。\n4：シナプス後抑制は後シナプス細胞を過分極（IPSP）させる。',
+      },
+      {
+        id: 'ANAT-DEC-Q5',
+        subject: '生理解剖学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '自律神経系の神経伝達物質および受容体に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '交感神経および副交感神経の節前線維末端からはアセチルコリンが遊離され、節後細胞の N_N 受容体に作用する。',
+          '骨格筋の神経筋接合部（終板）に作用するアセチルコリン受容体は N_M 受容体である。',
+          '副腎髄質は交感神経節前線維の支配を受け、N_N 受容体刺激を介してカテコールアミンを分泌する。',
+          '温熱性汗腺を支配する交感神経節後線維からはノルアドレナリンが遊離され、α₁ 受容体を刺激する。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】自律神経系の節前・節後伝達物質と温熱性汗腺支配交感神経の例外。\n1〜3：いずれも正しい記述。\n4（誤り・正解肢）：温熱性汗腺を支配する交感神経節後線維は例外的に『アセチルコリン』を遊離し、『M₃ 受容体』を刺激する。',
+      },
+
+      // 衛生薬学 (Q1〜Q5)
+      {
+        id: 'HYG-DEC-Q1',
+        subject: '衛生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '化学物質の代謝的活性化に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'アフラトキシン B₁ は主に CYP3A4 による 8,9-エポキシ化を受けて究極発がん物質となり、DNA と結合する。',
+          'パラチオンは CYP による酸化的脱アミノ化を受けてパラオキソンとなり、AChE 阻害活性を獲得する。',
+          'グルタチオン抱合は常に解毒のみに働き、生体内で活性化される例外はない。',
+          'エタノールは主にミトコンドリアの ADH により 1 段階で酢酸へ代謝される。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】アフラトキシン B₁（CYP3A4 8,9-エポキシ化）とパラチオン（CYP 酸化的脱硫 P＝S → P＝O）。\n1：正しい。\n2：パラチオンは「酸化的脱硫」でパラオキソンになる。\n3：例外的に抱合体が活性化されるケースがある。\n4：エタノールは細胞質 ADH → アセトアルデヒド → ミトコンドリア ALDH2 → 酢酸の 2 段階。',
+      },
+      {
+        id: 'HYG-DEC-Q2',
+        subject: '衛生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '環境汚染物質・化学物質の臓器毒性に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'カドミウム（Cd-MT）は腎臓の遠位尿細管に蓄積して障害を起こす。',
+          'ベンゼンは未変化体のまま直接造血幹細胞膜を破壊し、急性白血病を起こす。',
+          'パラコートはポリアミントランスポーターで肺胞上皮細胞に集積し、ROS を発生させて肺線維症を引き起こす。',
+          'ハロタンは肝障害を起こさない。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】パラコートの肺選択的集積と肺線維症、カドミウムの近位尿細管障害。\n1：Cd-MT は「近位尿細管」に蓄積する。\n2：ベンゼンは肝代謝物が骨髄の造血幹細胞を障害する。\n3：正しい。\n4：ハロタンは肝障害（ハロタン肝炎）を起こす。',
+      },
+      {
+        id: 'HYG-DEC-Q3',
+        subject: '衛生薬学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '農薬の毒性機序および中毒処置に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '有機リン系農薬は AChE をカルバモイル化して阻害する。',
+          'カルバメート系農薬中毒に 2-PAM は有効である。',
+          'モノフルオロ酢酸ナトリウムは体内でモノフルオロクエン酸となり、クエン酸回路のアコニターゼを阻害する。',
+          '2-PAM はムスカリン受容体に直接拮抗して作用する。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】有機リン系（リン酸エステル化・2-PAM 有効）、カルバメート系（カルバモイル化・2-PAM 無効）、モノフルオロ酢酸塩（モノフルオロクエン酸 → アコニターゼ阻害）。\n1：有機リン系はリン酸エステル化（カルバモイル化はカルバメート系）。\n2：カルバメート系に 2-PAM は無効。\n3：正しい。\n4：2-PAM はリン酸化 AChE の再活性化薬。',
+      },
+      {
+        id: 'HYG-DEC-Q4',
+        subject: '衛生薬学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '活性酸素種（ROS）の消去酵素および抗酸化物質に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'SOD は過酸化水素（H₂O₂）を直接水と酸素に分解する。',
+          'カタラーゼは鉄（Fe）を含む酵素であり、H₂O₂ を水と酸素に分解する。',
+          'グルタチオンペルオキシダーゼ（GSH-Px）は Cu/Zn を含む酵素であり、O₂•⁻ を消去する。',
+          '脂溶性ビタミン C が脂質ペルオキシラジカルを直接消去し、ビタミン E がそれを再生する。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】ROS 防御酵素と抗酸化ビタミンの役割。\n1：SOD は O₂•⁻ を H₂O₂ と O₂ に変換。\n2：正しい。カタラーゼは Fe を含み H₂O₂ を分解。\n3：GSH-Px はセレン（Se）を含む酵素。\n4：脂溶性ビタミン E が脂質ペルオキシラジカルを消去し、水溶性ビタミン C がビタミン E を再生する。',
+      },
+      {
+        id: 'HYG-DEC-Q5',
+        subject: '衛生薬学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'メタロチオネインの構造および性質に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '分子量約 7 kDa の低分子量金属結合性タンパク質であり、重金属により誘導される。',
+          'システイン残基を約 30% 含み、チオール基（−SH）を介して重金属や ROS を捕捉する。',
+          '芳香族アミノ酸を豊富に含むため、280 nm に強い吸収極大を示す。',
+          '通常は主に Zn²⁺ と結合しており、Cd²⁺ などが侵入すると置換して捕捉する。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】メタロチオネインの性質（システイン豊富、芳香族アミノ酸を含まない）。\n1〜2：正しい。\n3（誤り・正解肢）：芳香族アミノ酸を含まないため 280 nm に吸収極大を示さない。\n4：正しい。',
+      },
+
+      // 通算25：薬学演習I_栄養学_定期試験対策教材.pdf (Q1〜Q5)
+      {
+        id: 'NUTR-25-Q1',
+        subject: '栄養学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '栄養素の生理的役割およびエネルギー産生に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '炭水化物は糖質と食物繊維に分類され、いずれもヒトの消化酵素により分解されてエネルギー源として利用される。',
+          'タンパク質は健常時には主として体タンパク質の合成に利用されるが、飢餓時には分解されてエネルギー源として動員される。',
+          'ビタミンやミネラルは生体内で代謝を受け、少量ながらエネルギー源（熱量素）として作用する。',
+          '三大栄養素の Atwater 係数は、高い順に脂質（9 kcal/g）、タンパク質（7 kcal/g）、糖質（4 kcal/g）である。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】タンパク質の役割（健常時 ＝ 体タンパク質合成 vs 飢餓時 ＝ エネルギー源・糖新生）および Atwater 係数の正確な数値の把握。\n1：炭水化物のうち「食物繊維」はヒトの消化酵素で消化されないため、直接のエネルギー源（熱量素）としては扱われない。\n2：正しい。タンパク質は健常時には体タンパク質の合成に優先利用されるが、飢餓時には分解されて糖新生やエネルギー源として動員される。\n3：ビタミンとミネラルは生体機能を調節する「保全素」であり、エネルギー源（熱量素）にはならない。\n4：Atwater 係数は脂質 9 kcal/g、アルコール 7 kcal/g、糖質 4 kcal/g、タンパク質 4 kcal/g である。7 kcal/g なのはタンパク質ではなくアルコール。',
+      },
+      {
+        id: 'NUTR-25-Q2',
+        subject: '栄養学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'ビタミンおよび微量元素の生理作用、欠乏症および過剰症に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '亜鉛（Zn）はインスリンの構造安定化に関与しており、欠乏すると味覚障害や皮膚炎を引き起こす。',
+          'ビタミン B₁₂ の欠乏は壊血病を引き起こし、ビタミン C の欠乏は巨赤芽球性貧血を引き起こす。',
+          'ヨウ素（I）は甲状腺ホルモン（チロキシン）の構成成分であり、欠乏するとバセドウ病（甲状腺機能亢進症）を発症する。',
+          '銅（Cu）の欠乏によりウィルソン病を発症し、フッ素（F）の欠乏により骨軟化症を生じる。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】微量元素の生理作用・欠乏症（亜鉛 ＝ 味覚障害、ヨウ素 ＝ クレチン症・機能低下症、銅 ＝ 貧血）の完全対応。\n1：正しい。亜鉛はインスリンの構造安定化や各種酵素の補因子として働き、欠乏すると味覚障害、皮膚炎、成長遅延を引き起こす。\n2：ビタミン C 欠乏で「壊血病」、ビタミン B₁₂（または葉酸）欠乏で「巨赤芽球性貧血」が引き起こされる。\n3：ヨウ素欠乏で発症するのは「甲状腺機能低下症（クレチン症）」である。\n4：ウィルソン病は銅の「過剰蓄積症」、フッ素欠乏で生じるのは「う蝕（虫歯）」である。',
+      },
+      {
+        id: 'NUTR-25-Q3',
+        subject: '栄養学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'エネルギー代謝、基礎代謝量および呼吸商に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '基礎代謝量は、早朝空腹時（12 時間以上の絶食）に快適な室内で安静仰臥位・覚醒状態にて測定される。',
+          '基礎代謝量は一般に女性より男性の方が高く、除脂肪体重が多いほど高くなる。',
+          '安静時エネルギー消費量（REE）は、骨格筋の緊張や食事誘発性熱産生が加わるため、基礎代謝量より約 20% 高い。',
+          '非タンパク質呼吸商（NPRQ）が 0.7 に近い場合は糖質が、1.0 に近い場合は脂質が主にエネルギー源として利用されている。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】非タンパク質呼吸商（NPRQ）の数値と主利用基質（糖質 ＝ 1.0 vs 脂質 ＝ 0.7）の対応関係。\n1〜3：いずれも正しい記述。\n4（誤り・正解肢）：値が逆である。非タンパク質呼吸商（NPRQ）は「1.0 に近い場合が糖質」、「0.7 に近い場合が脂質」が優先利用されていることを示す。',
+      },
+      {
+        id: 'NUTR-25-Q4',
+        subject: '栄養学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '中心静脈栄養（TPN）の管理および長期管理に伴う合併症に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '長期絶食により腸管粘膜が廃用性萎縮を起こし、腸内細菌や毒素が血中へ移行して敗血症をきたす病態をダンピング症候群という。',
+          '長期の中心静脈栄養では微量元素の添加が不可欠であり、セレン欠乏による心筋症やマンガン過剰による神経症状に注意する。',
+          'リフィーディング症候群では、急速なインスリン分泌に伴い血中のリン、カリウム、マグネシウム濃度が著しく上昇する。',
+          '高濃度の糖質投与時には補酵素としてビタミン B₁₂ が不可欠であり、欠乏すると致死的な乳酸アシドーシスを引き起こす。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】長期 TPN の重篤合併症（セレン欠乏 ＝ 心筋症、マンガン過剰 ＝ 神経症状、Bacterial Translocation、リフィーディング症候群 ＝ 低リン血症等）。\n1：腸管粘膜の萎縮により腸内細菌が血中へ移行する病態は「Bacterial Translocation（細菌転移）」である。\n2：正しい。長期 TPN では微量元素製剤の添加が不可欠であり、セレン欠乏による心筋症、マンガン過剰によるパーキンソン様症状に留意する。\n3：リフィーディング症候群ではリン、カリウム、マグネシウムが細胞内へ急速に移動し、血中濃度は「著しく低下」する。\n4：高濃度糖質の代謝に必要な補酵素は「ビタミン B₁（チアミン）」である。',
+      },
+      {
+        id: 'NUTR-25-Q5',
+        subject: '栄養学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '疾患別の栄養療法に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '急性膵炎や慢性膵炎の増悪期には、高エネルギーを確保するために脂質の摂取量を積極的に増やす。',
+          '肝不全患者ではフィッシャー比（BCAA / AAA）が上昇しているため、芳香族アミノ酸を多く含む輸液を投与する。',
+          '慢性閉塞性肺疾患（COPD）患者では、二酸化炭素の産生を抑えるため糖質を減らし脂質でエネルギーを補う食事が推奨される。',
+          '骨粗鬆症患者に対して、コーヒーや紅茶に含まれるカフェインおよびアルコールはカルシウム吸収を直接促進するため積極的摂取を勧める。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】COPD の高脂質・低糖質食（CO₂ 産生抑制）、肝不全のフィッシャー比低下（BCAA 補充）、膵炎の脂質制限の判別。\n1：膵炎では膵酵素の過剰分泌を防ぐため「脂質の摂取制限」を行う。\n2：肝不全ではフィッシャー比（BCAA / AAA）が「低下」するため、BCAA を多く含む製剤を投与する。\n3：正しい。呼吸商の低い脂質（0.7）の割合を高め、呼吸商の高い糖質（1.0）を減らすことで CO₂ 産生量および換気負荷を軽減できる。\n4：カフェインやアルコールはカルシウムの尿中排泄促進・吸収阻害につながるため過剰摂取は控える。',
+      },
+
+      // 通算26：薬学演習Ⅰ_薬理学Ⅱ_定期試験対策教材.pdf (Q1〜Q5)
+      {
+        id: 'PHARM2-26-Q1',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '循環器系に作用するアドレナリン受容体遮断薬および Ca²⁺ チャネル遮断薬に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ラベタロールは、アドレナリン α₁ 受容体および β 受容体を同時に遮断することで血圧を低下させる。',
+          'カルベジロールは、アドレナリン β₁ 受容体を選択的に刺激することで、慢性心不全における心臓のリモデリングを抑制する。',
+          'アムロジピンの電位依存性 L 型 Ca²⁺ チャネル阻害作用は、血管平滑筋よりも心筋に対して優位に強く現れる。',
+          'プロプラノロールは、アドレナリン α₁ 受容体を遮断して血管抵抗を減らし、心拍数を増加させる。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】ラベタロール（α₁/β 遮断）、カルベジロール（β 遮断によるリモデリング抑制）、アムロジピン（血管選択性 L 型 Ca 遮断）の薬理作用。\n1：正しい。ラベタロールは α₁ 受容体遮断および β 受容体遮断の双方の作用を併せ持つ。\n2：カルベジロールは β 受容体を「遮断」することで、心肥大や心筋リモデリングを抑制する。\n3：アムロジピンは「心筋よりも血管平滑筋に対する選択性が著しく高い」。\n4：プロプラノロールは非選択的「β 受容体遮断薬」であり、心拍数と心収縮力を「低下」させる。',
+      },
+      {
+        id: 'PHARM2-26-Q2',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '狭心症および心不全治療薬の作用機序に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ニトログリセリンは、アデニル酸シクラーゼを活性化して細胞内 cAMP を増加させ、血管平滑筋を強力に弛緩させる。',
+          'ニコランジルは、ATP 感受性 K⁺ チャネルを開口させて細胞膜を過分極させるとともに、硝酸様作用を併せ持って冠動脈を拡張させる。',
+          'ジルチアゼムは、電位依存性 L 型 Na⁺ チャネルを遮断することで陰性変時作用を示す。',
+          'メチルジゴキシンは、Na⁺, K⁺-ATPase を直接刺激して細胞内 Ca²⁺ 濃度を低下させ、陰性変力作用を示す。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】ニコランジル（K-ATP チャネル開口 ＋ 硝酸様作用）、ニトログリセリン（NO → sGC 活性化 → cGMP 上昇）、ジギタリス（Na⁺, K⁺-ATPase 阻害）の機序。\n1：ニトログリセリンは遊離した NO が「可溶性グアニル酸シクラーゼ（sGC）」を活性化して「cGMP」を増加させる。\n2：正しい。ニコランジルは ATP 感受性 K⁺ チャネル開口作用と NO 遊離による硝酸様作用を併せ持つ。\n3：ジルチアゼムが遮断するのは L 型「Ca²⁺ チャネル」である。\n4：メチルジゴキシンは Na⁺, K⁺-ATPase を「阻害」し、細胞内 Ca²⁺ を増加させて「陽性変力作用」を示す。',
+      },
+      {
+        id: 'PHARM2-26-Q3',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '抗不整脈薬の Vaughan-Williams 分類と作用標的の組み合わせに関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ジソピラミド ―― 電位依存性 Na⁺ チャネル遮断',
+          'ジルチアゼム ―― 電位依存性 K⁺ チャネル遮断',
+          'ニフェカラント ―― 電位依存性 L 型 Ca²⁺ チャネル遮断',
+          'ソタロール ―― アドレナリン α₁ 受容体遮断',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】抗不整脈薬の 4 大クラス分類（I群：Na 遮断、II群：β 遮断、III群：K 遮断、IV群：Ca 遮断）の標的分類。\n1：正しい。ジソピラミドは Ia 群抗不整脈薬であり、電位依存性 Na⁺ チャネルを遮断する。\n2：ジルチアゼムは IV 群であり、電位依存性 L 型 Ca²⁺ チャネルを遮断する。\n3：ニフェカラントは III 群であり、電位依存性 K⁺ チャネルを遮断する。\n4：ソタロールは III 群であり、K⁺ チャネル遮断作用とともに「β 受容体遮断作用」を持つ。',
+      },
+      {
+        id: 'PHARM2-26-Q4',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '利尿薬の作用部位および主要な標的輸送体に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'インダパミド（チアジド系類似）は、遠位尿細管において Na⁺-Cl⁻ 共輸送体を選択的に阻害する。',
+          'トラセミド（ループ利尿薬）は、ヘンレ係蹄下行脚において Na⁺-K⁺-2Cl⁻ 共輸送体を阻害する。',
+          'カンレノ酸は、集合管において上皮性 Na⁺ チャネル（ENaC）を直接遮断する。',
+          'アセタゾラミドは、近位尿細管の炭酸脱水酵素を阻害することで、尿中への H⁺ の排泄を著しく促進する。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】各種利尿薬の作用部位（近位 ＝ 炭酸脱水酵素阻害、ヘンレ上行脚 ＝ Na-K-2Cl、遠位 ＝ Na-Cl、集合管 ＝ アルドステロン遮断）の同定。\n1：正しい。インダパミドは遠位尿細管の Na⁺-Cl⁻ 共輸送体を阻害する。\n2：トラセミドが作用するのはヘンレ係蹄の「太い上行脚」である。\n3：カンレノ酸は「アルドステロン受容体拮抗薬」である。\n4：アセタゾラミドは尿をアルカリ化させるため、尿中への H⁺ 排泄は「減少」する。',
+      },
+      {
+        id: 'PHARM2-26-Q5',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'バソプレシン V₂ 受容体拮抗薬（トルバプタン）の作用機序に関する記述として、正しいものはどれか。',
+        choices: [
+          '集合管のバソプレシン V₂ 受容体を遮断し、アクアポリン 2 の管腔側膜への移動を抑制して水の再吸収を抑え水利尿を引き起こす。',
+          '遠位尿細管のバソプレシン V₁ 受容体を刺激し、Na⁺-Cl⁻ 共輸送体を直接阻害して電解質の排泄を著しく増加させる。',
+          '近位尿細管のバソプレシン V₂ 受容体を遮断し、Na⁺ と水の再吸収を同時に強力に抑制する。',
+          'ヘンレ係蹄下行脚のアクアポリン 1 を直接阻害し、尿濃縮能を低下させる。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】トルバプタンの作用部位（集合管 V₂ 受容体）および水利尿（電解質排泄を伴わない水のみの排泄）のメカニズム。\n1：正しい。集合管主細胞の V₂ 受容体を遮断し、アクアポリン 2（AQP2）の管腔側膜への移動を抑えて水利尿を起こす。\n2：V₁ 受容体は主に血管平滑筋に発現し、トルバプタンは V₂ 遮断薬である。\n3：作用部位は「集合管」である。\n4：バソプレシン依存的に働くのは「アクアポリン 2（AQP2）」である。',
+      },
+
+      // 通算27：物理系薬学Ⅴ_定期試験対策教材_1H_NMRスペクトルの解析方法_.pdf (Q1〜Q5)
+      {
+        id: 'NMR-27-Q1',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '¹H NMR スペクトルの基本原理および得られる情報に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '¹H NMR スペクトルでは、分子内の軽水素（¹H）だけでなく、重水素（²H）や炭素（¹³C）のシグナルも同一チャート上で同時に観測される。',
+          '分子内の水素原子核の周囲の電子密度が高いほど遮へい効果が大きくなり、シグナルはチャートの左側（低磁場側、10 ppm 付近）に現れる。',
+          'チャート上の横軸の位置（ケミカルシフト）は、その水素原子の近傍にある官能基や電子状態（化学的環境）を反映する。',
+          'シグナルの面積強度（積分値）からは、隣接する炭素原子上に結合している水素の個数を直接知ることができる。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】¹H NMR で得られる「解析の 4 大要素」とその物理的意味の厳密な把握。\n1：¹H NMR スペクトルで直接観測されるのは「¹H（軽水素）」のシグナルのみである。\n2：電子密度が高い → 遮へい効果が大きい → 高磁場側（チャートの右側、0 ppm 寄り、TMS 側）に現れる。\n3：正しい。ケミカルシフト（ppm）は周囲の電子密度や近傍の官能基の種類を示す。\n4：積分値は「そのシグナル自身を与える水素（¹H）の個数比」を示し、隣接炭素上の水素数は「スピン−スピン結合（分裂度）」から分かる。',
+      },
+      {
+        id: 'NMR-27-Q2',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '¹H NMR スペクトルにおける化学シフト（ケミカルシフト）の特性に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '基準物質であるテトラメチルシラン（TMS）のシグナルは 0.00 ppm に設定される。',
+          '測定溶媒中の不純物ピークとして観測されるクロロホルム（CHCl₃）のシグナルは 7.26 ppm 近辺に現れる。',
+          'カルボニル基に直結したメチル基（CH₃−C(=O)−）の水素は、酸素原子に直結したメトキシ基（−O−CH₃）の水素よりも低磁場側（4 ppm 付近）に現れる。',
+          'ベンゼン環に結合した芳香族プロトンは、異方性磁場の影響を受けて低磁場側（7〜8 ppm 付近）に観測される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】エステル結合左右（CH₃−C(=O)−OCH₃）の化学シフト比較。\n1〜2：正しい。\n3（誤り・正解肢）：酸素原子に直結した −O−CH₃ は低磁場側（約 3.7〜4 ppm）、カルボニル炭素に結合した CH₃−C(=O)− は高磁場側の 2〜3 ppm 付近（約 2.1 ppm）に現れる。\n4：正しい。',
+      },
+      {
+        id: 'NMR-27-Q3',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '¹H NMR におけるスピン−スピン結合（カップリング）に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '化学的に等価でない 2 つの水素原子核が隣接炭素上にある場合、スピンの相互作用によってシグナルが分裂する。',
+          '隣接する炭素上に化学的に等価な水素が n 個存在する場合、そのシグナルのピークは n ＋ 1 本に分裂する。',
+          '互いにカップリングしている 2 つのシグナル間では、分裂の幅を表すカップリング定数（J）の値が必ず一致する。',
+          '隣接炭素上に化学的に等価な水素が 3 個存在する場合、シグナルは三重線（triplet）に分裂し、その強度比は 1：2：1 となる。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】(n ＋ 1) 則によるピーク分裂数とパスカルの三角形による強度比の正確な計算。\n1〜3：正しい。\n4（誤り・正解肢）：隣接炭素上に等価な水素が n ＝ 3 個存在する場合、分裂数は n ＋ 1 ＝ 4 本（四重線 quartet）となり、強度比は 1：3：3：1 となる。三重線（1：2：1）は n ＝ 2 個のとき。',
+      },
+      {
+        id: 'NMR-27-Q4',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '重水素置換法（D₂O 処理）に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ヒドロキシ基（−OH）やアミノ基（−NH₂）に結合した水素は共有結合が強いため、重水（D₂O）を添加してもシグナル変化は起こらない。',
+          'エタノール（CH₃CH₂OH）の溶液に重水（D₂O）を添加すると、−OH の水素が重水素（²H）に置換され、¹H NMR チャートから −OH 由来のシグナルが消失する。',
+          'ベンゼン環に結合した芳香族プロトン（Ar−H）は、重メタノール（CD₃OD）中で測定すると速やかに重水素置換され、7〜8 ppm のシグナルが消失する。',
+          '重水素（²H）は ¹H NMR において軽水素（¹H）と全く同じケミカルシフトおよび分裂パターンを示して観測される。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】ヘテロ原子直結プロトン（−OH, −NH₂, −SH）の解離性と重水素置換による ¹H NMR シグナル消失原理。\n1：−OH, −NH₂, −SH などの水素は解離しやすく、重水添加で速やかに置換が起こる。\n2：正しい。−OH の ¹H が ²H（D）に置き換わり、¹H NMR では ²H シグナルが観測されないため −OH 由来のピークが消失する。\n3：C−H / Ar−H は重水素置換されない。\n4：¹H NMR では重水素（²H）のシグナルは観測されない。',
+      },
+      {
+        id: 'NMR-27-Q5',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '酢酸エチル（CH₃−C(=O)−O−CH₂CH₃）の ¹H NMR スペクトル（CDCl₃ 中、TMS 基準）における各シグナルの帰属として、正しい組み合わせはどれか。',
+        choices: [
+          '1.26 ppm：三重線（積分比 3） ／ 2.05 ppm：単一線（積分比 3） ／ 4.12 ppm：四重線（積分比 2）',
+          '1.26 ppm：四重線（積分比 2） ／ 2.05 ppm：単一線（積分比 3） ／ 4.12 ppm：三重線（積分比 3）',
+          '1.26 ppm：単一線（積分比 3） ／ 2.05 ppm：三重線（積分比 3） ／ 4.12 ppm：四重線（積分比 2）',
+          '1.26 ppm：三重線（積分比 3） ／ 2.05 ppm：四重線（積分比 2） ／ 4.12 ppm：単一線（積分比 3）',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】酢酸エチルにおける 3 群のプロトンのケミカルシフト・分裂数・積分比の完全照合。\n1：正しい。1.26 ppm（−CH₃：隣に2Hで三重線、積分比3）、2.05 ppm（CH₃CO−：隣にHなしで単一線、積分比3）、4.12 ppm（−OCH₂−：隣に3Hで四重線、積分比2）。',
+      },
+
+      // 通算28：薬学演習Ⅰ_定期試験対策教材_基礎薬学物理_薬学物理Ⅳ_薬学物理Ⅴ_.pdf (Q1〜Q5)
+      {
+        id: 'PHYS45-28-Q1',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '酸・塩基の解離定数 Ka, Kb および pKa と、pH 変化に伴う薬物の溶解性に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '弱酸 HA の水溶液において、解離定数 Ka の値が大きい物質ほど pKa は大きくなり、酸としての強さは強くなる。',
+          '弱酸性薬物は、小腸などのアルカリ性環境（高 pH）に移行すると平衡が右に移動してイオン形（A⁻）が増加し、水によく溶けるようになる。',
+          '弱塩基性薬物は、胃などの酸性環境（低 pH）に移行すると分子形（B）の割合が増加し、水に溶けにくくなる。',
+          '水溶液の平衡定数式において、溶媒である水の濃度 [H₂O] の値は変化するため、常に分母の式中に明記される。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】Ka と pKa の逆比例関係（pKa 小 ＝ 酸性度高）、および pH による分子形/イオン形平衡と溶解性の法則。\n1：pKa ＝ −log₁₀ Ka であるため、Ka が大きいほど pKa は「小さく」なる。\n2：正しい。弱酸は高 pH でイオン形（A⁻）が増加し、水に対する溶解度が上昇する。\n3：弱塩基は低 pH でプロトン化してイオン形が増加し、水に「溶けやすく」なる。\n4：溶媒である水の活量は定数として平衡定数に組み込まれる。',
+      },
+      {
+        id: 'PHYS45-28-Q2',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '水溶液の pH 計算分類に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '濃度 c（mol/L）の弱酸 CH₃COOH の水素イオン濃度 [H₃O⁺] は、酸解離定数を Ka とすると [H₃O⁺] ＝ c · Ka で表される。',
+          '濃度 c（mol/L）の弱塩基 NH₃ 水溶液の水酸化物イオン濃度 [OH⁻] は、塩基解離定数を Kb とすると [OH⁻] ＝ √(c · Kb) で表される。',
+          '弱酸と強塩基からなる塩（CH₃COONa）の水溶液は酸性を示し、水素イオン濃度は [H₃O⁺] ＝ √(c · Ka) となる。',
+          '強酸 HCl の 0.1 mol/L 水溶液の pH は、水のイオン積 Kw に依存するため 7.0 となる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】弱酸（[H₃O⁺] ＝ √(c·Ka)）および弱塩基（[OH⁻] ＝ √(c·Kb)）の pH 計算近似式の選択。\n1：弱酸の水素イオン濃度近似式は [H₃O⁺] ＝ √(c · Ka)。\n2：正しい。弱塩基の電離平衡において、[OH⁻] ＝ √(c · Kb) の近似式が成り立つ。\n3：弱酸と強塩基の塩は水溶液中で加水分解して「塩基性」を示す。\n4：0.1 mol/L の強酸は完全電離するため pH ＝ 1.0。',
+      },
+      {
+        id: 'PHYS45-28-Q3',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '多価酸（リン酸 H₃PO₄）の解離平衡およびモル分率曲線に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '水溶液の pH を 0 から 14 へと連続的に上昇させたとき、存在する主要なリン酸化学種は PO₄³⁻ → HPO₄²⁻ → H₂PO₄⁻ → H₃PO₄ の順に変化する。',
+          '隣接する 2 つの化学種（例：[H₂PO₄⁻] と [HPO₄²⁻]）のモル分率が等しくなり 0.5 で交差する点の pH は、pKa2 に等しい。',
+          'pH ＝ pKa1 のとき、水溶液中に存在する最も主要な化学種は H₃PO₄ のみである。',
+          'リン酸の第 3 解離定数 Ka3 は、第 1 解離定数 Ka1 よりも著しく大きい値をとる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】多価酸のモル分率曲線の交点（モル分率 0.5 のときの pH ＝ pKa）のグラフ解析。\n1：pH 上昇に伴い、H₃PO₄ → H₂PO₄⁻ → HPO₄²⁻ → PO₄³⁻ の順に変化する。\n2：正しい。モル分率が 0.5 で交差する点では [A⁻]/[HA] ＝ 1 となり pH ＝ pKa2。\n3：pH ＝ pKa1 のときは H₃PO₄ と H₂PO₄⁻ が 1：1（各 50%）で共存する。\n4：段階的解離定数は Ka1 ≫ Ka2 ≫ Ka3 の関係にある。',
+      },
+      {
+        id: 'PHYS45-28-Q4',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '偏光、旋光度、旋光分散（ORD）および円偏光二色性（CD）に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '比旋光度は、測定する溶液の層長、濃度、波長および温度に依存しない物質固有の絶対定数である。',
+          '旋光分散（ORD）スペクトルは、波長の変化に対する「吸光度」の変化を測定した曲線である。',
+          '左右の円偏光に対する「吸収係数の差（εL − εR）」を波長の関数として測定する手法を円偏光二色性（CD）と呼ぶ。',
+          '旋光性を持つ物質は、特定の吸収帯付近で異常分散を示さない（コットン効果を生じない）。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】ORD（波長対旋光度）と CD（波長対左右円偏光吸光度差）の定義およびコットン効果の理解。\n1：比旋光度は測定温度、波長、溶媒の種類によって変化する。\n2：旋光分散（ORD）は、波長の変化に対する「旋光度」の変化を測定する手法である。\n3：正しい。円偏光二色性（CD）は左右円偏光の吸収強度の差を測定する手法。\n4：吸収帯近傍で ORD や CD の曲線が急激な変化を示す現象をコットン効果と呼ぶ。',
+      },
+      {
+        id: 'PHYS45-28-Q5',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '日本薬局方における「分析法バリデーション」の評価パラメータに関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '真度（Accuracy）とは、分析値の提示する値が「真の値」にどれだけ近いかを表す度合いである。',
+          '精度（Precision）とは、均質に調製した同一の試料から複数回サンプリングして得られた一連の分析値相互の「ばらつきの程度」を表す度合いである。',
+          '検出限界（LOD）とは、試料に含まれる対象分析物の「定量が可能な最小量」のことであり、S/N 比が約 10 となる濃度である。',
+          '特異性（Specificity）とは、不純物、分解物、添加物などが共存する試料中において、分析対象物を正確に測定できる能力のことである。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】分析法バリデーション用語（真度 vs 精度、検出限界 LOD ＝ S/N ≒ 3 vs 定量限界 LOQ ＝ S/N ≒ 10）の厳密な定義。\n1〜2：正しい。\n3（誤り・正解肢）：記述は「定量限界（LOQ）」に関するもの。検出限界（LOD）は対象分析物の「検出が可能な最小量」であり、S/N 比は約 3。\n4：正しい。',
+      },
+
+      // 最新追加セット：薬学演習I_栄養学_定期試験対策教材.pdf (Q1〜Q5)
+      {
+        id: 'LATEST20-NUTR-Q1',
+        subject: '栄養学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '栄養素の生理的役割およびエネルギー産生に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '炭水化物は糖質と食物繊維に分類され、いずれもヒトの消化酵素により分解されてエネルギー源として利用される。',
+          'タンパク質は健常時には主として体タンパク質の合成に利用されるが、飢餓時には分解されてエネルギー源として動員される。',
+          'ビタミンやミネラルは生体内で代謝を受け、少量ながらエネルギー源（熱量素）として作用する。',
+          '三大栄養素の Atwater 係数は、高い順に脂質（9 kcal/g）、タンパク質（7 kcal/g）、糖質（4 kcal/g）である。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】タンパク質の役割（健常時 ＝ 体タンパク質合成 vs 飢餓時 ＝ エネルギー源・糖新生）および Atwater 係数の正確な数値の把握。\n1：炭水化物のうち「食物繊維」はヒトの消化酵素で消化されないため、直接のエネルギー源（熱量素）としては扱われない。\n2：正しい。タンパク質は健常時には体タンパク質の合成に優先利用されるが、飢餓時には分解されて糖新生やエネルギー源として動員される。\n3：ビタミンとミネラルは生体機能を調節する「保全素」であり、エネルギー源（熱量素）にはならない。\n4：Atwater 係数は脂質 9 kcal/g、アルコール 7 kcal/g、糖質 4 kcal/g、タンパク質 4 kcal/g である。7 kcal/g なのはタンパク質ではなくアルコール。',
+      },
+      {
+        id: 'LATEST20-NUTR-Q2',
+        subject: '栄養学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'ビタミンおよび微量元素の生理作用、欠乏症および過剰症に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '亜鉛（Zn）はインスリンの構造安定化に関与しており、欠乏すると味覚障害や皮膚炎を引き起こす。',
+          'ビタミン B₁₂ の欠乏は壊血病を引き起こし、ビタミン C の欠乏は巨赤芽球性貧血を引き起こす。',
+          'ヨウ素（I）は甲状腺ホルモン（チロキシン）の構成成分であり、欠乏するとバセドウ病（甲状腺機能亢進症）を発症する。',
+          '銅（Cu）の欠乏によりウィルソン病を発症し、フッ素（F）の欠乏により骨軟化症を生じる。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】微量元素の生理作用・欠乏症（亜鉛 ＝ 味覚障害、ヨウ素 ＝ クレチン症・機能低下症、銅 ＝ 貧血）の完全対応。\n1：正しい。亜鉛はインスリンの構造安定化や各種酵素の補因子として働き、欠乏すると味覚障害、皮膚炎、成長遅延を引き起こす。\n2：ビタミン C 欠乏で「壊血病」、ビタミン B₁₂（または葉酸）欠乏で「巨赤芽球性貧血」が引き起こされる。\n3：ヨウ素欠乏で発症するのは「甲状腺機能低下症（クレチン症）」である。\n4：ウィルソン病は銅の「過剰蓄積症」、フッ素欠乏で生じるのは「う蝕（虫歯）」である。',
+      },
+      {
+        id: 'LATEST20-NUTR-Q3',
+        subject: '栄養学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: 'エネルギー代謝、基礎代謝量および呼吸商に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '基礎代謝量は、早朝空腹時（12 時間以上の絶食）に快適な室内で安静仰臥位・覚醒状態にて測定される。',
+          '基礎代謝量は一般に女性より男性の方が高く、除脂肪体重が多いほど高くなる。',
+          '安静時エネルギー消費量（REE）は、骨格筋の緊張や食事誘発性熱産生が加わるため、基礎代謝量より約 20% 高い。',
+          '非タンパク質呼吸商（NPRQ）が 0.7 に近い場合は糖質が、1.0 に近い場合は脂質が主にエネルギー源として利用されている。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】非タンパク質呼吸商（NPRQ）の数値と主利用基質（糖質 ＝ 1.0 vs 脂質 ＝ 0.7）の対応関係。\n1〜3：いずれも正しい記述。\n4（誤り・正解肢）：値が逆である。非タンパク質呼吸商（NPRQ）は「1.0 に近い場合が糖質」、「0.7 に近い場合が脂質」が優先利用されていることを示す。',
+      },
+      {
+        id: 'LATEST20-NUTR-Q4',
+        subject: '栄養学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '中心静脈栄養（TPN）の管理および長期管理に伴う合併症に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '長期絶食により腸管粘膜が廃用性萎縮を起こし、腸内細菌や毒素が血中へ移行して敗血症をきたす病態をダンピング症候群という。',
+          '長期の中心静脈栄養では微量元素の添加が不可欠であり、セレン欠乏による心筋症やマンガン過剰による神経症状に注意する。',
+          'リフィーディング症候群では、急速なインスリン分泌に伴い血中のリン、カリウム、マグネシウム濃度が著しく上昇する。',
+          '高濃度の糖質投与時には補酵素としてビタミン B₁₂ が不可欠であり、欠乏すると致死的な乳酸アシドーシスを引き起こす。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】長期 TPN の重篤合併症（セレン欠乏 ＝ 心筋症、マンガン過剰 ＝ 神経症状、Bacterial Translocation、リフィーディング症候群 ＝ 低リン血症等）。\n1：腸管粘膜の萎縮により腸内細菌が血中へ移行する病態は「Bacterial Translocation（細菌転移）」である。\n2：正しい。長期 TPN では微量元素製剤の添加が不可欠であり、セレン欠乏による心筋症、マンガン過剰によるパーキンソン様症状に留意する。\n3：リフィーディング症候群ではリン、カリウム、マグネシウムが細胞内へ急速に移動し、血中濃度は「著しく低下」する。\n4：高濃度糖質の代謝に必要な補酵素は「ビタミン B₁（チアミン）」である。',
+      },
+      {
+        id: 'LATEST20-NUTR-Q5',
+        subject: '栄養学',
+        pattern: 'B',
+        format: '4択問題',
+        prompt: '疾患別の栄養療法に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '急性膵炎や慢性膵炎の増悪期には、高エネルギーを確保するために脂質の摂取量を積極的に増やす。',
+          '肝不全患者ではフィッシャー比（BCAA / AAA）が上昇しているため、芳香族アミノ酸を多く含む輸液を投与する。',
+          '慢性閉塞性肺疾患（COPD）患者では、二酸化炭素の産生を抑えるため糖質を減らし脂質でエネルギーを補う食事が推奨される。',
+          '骨粗鬆症患者に対して、コーヒーや紅茶に含まれるカフェインおよびアルコールはカルシウム吸収を直接促進するため積極的摂取を勧める。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】COPD の高脂質・低糖質食（CO₂ 産生抑制）、肝不全のフィッシャー比低下（BCAA 補充）、膵炎の脂質制限の判別。\n1：膵炎では膵酵素の過剰分泌を防ぐため「脂質の摂取制限」を行う。\n2：肝不全ではフィッシャー比（BCAA / AAA）が「低下」するため、BCAA を多く含む製剤を投与する。\n3：正しい。呼吸商の低い脂質（0.7）の割合を高め、呼吸商の高い糖質（1.0）を減らすことで CO₂ 産生量および換気負荷を軽減できる。\n4：カフェインやアルコールはカルシウムの尿中排泄促進・吸収阻害につながるため過剰摂取は控える。',
+      },
+
+      // 最新追加セット：薬学演習Ⅰ_薬理学Ⅱ_定期試験対策教材.pdf (Q1〜Q5)
+      {
+        id: 'LATEST20-PHARM2-Q1',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '循環器系に作用するアドレナリン受容体遮断薬および Ca²⁺ チャネル遮断薬に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ラベタロールは、アドレナリン α₁ 受容体および β 受容体を同時に遮断することで血圧を低下させる。',
+          'カルベジロールは、アドレナリン β₁ 受容体を選択的に刺激することで、慢性心不全における心臓のリモデリングを抑制する。',
+          'アムロジピンの電位依存性 L 型 Ca²⁺ チャネル阻害作用は、血管平滑筋よりも心筋に対して優位に強く現れる。',
+          'プロプラノロールは、アドレナリン α₁ 受容体を遮断して血管抵抗を減らし、心拍数を増加させる。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】ラベタロール（α₁/β 遮断）、カルベジロール（β 遮断によるリモデリング抑制）、アムロジピン（血管選択性 L 型 Ca 遮断）の薬理作用。\n1：正しい。ラベタロールは α₁ 受容体遮断および β 受容体遮断の双方の作用を併せ持つ。\n2：カルベジロールは β 受容体を「遮断」することで、心肥大や心筋リモデリングを抑制する。\n3：アムロジピンは「心筋よりも血管平滑筋に対する選択性が著しく高い」。\n4：プロプラノロールは非選択的「β 受容体遮断薬」であり、心拍数と心収縮力を「低下」させる。',
+      },
+      {
+        id: 'LATEST20-PHARM2-Q2',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '狭心症および心不全治療薬の作用機序に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ニトログリセリンは、アデニル酸シクラーゼを活性化して細胞内 cAMP を増加させ、血管平滑筋を強力に弛緩させる。',
+          'ニコランジルは、ATP 感受性 K⁺ チャネルを開口させて細胞膜を過分極させるとともに、硝酸様作用を併せ持って冠動脈を拡張させる。',
+          'ジルチアゼムは、電位依存性 L 型 Na⁺ チャネルを遮断することで陰性変時作用を示す。',
+          'メチルジゴキシンは、Na⁺, K⁺-ATPase を直接刺激して細胞内 Ca²⁺ 濃度を低下させ、陰性変力作用を示す。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】ニコランジル（K-ATP チャネル開口 ＋ 硝酸様作用）、ニトログリセリン（NO → sGC 活性化 → cGMP 上昇）、ジギタリス（Na⁺, K⁺-ATPase 阻害）の機序。\n1：ニトログリセリンは遊離した NO が「可溶性グアニル酸シクラーゼ（sGC）」を活性化して「cGMP」を増加させる。\n2：正しい。ニコランジルは ATP 感受性 K⁺ チャネル開口作用と NO 遊離による硝酸様作用を併せ持つ。\n3：ジルチアゼムが遮断するのは L 型「Ca²⁺ チャネル」である。\n4：メチルジゴキシンは Na⁺, K⁺-ATPase を「阻害」し、細胞内 Ca²⁺ を増加させて「陽性変力作用」を示す。',
+      },
+      {
+        id: 'LATEST20-PHARM2-Q3',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '抗不整脈薬の Vaughan-Williams 分類と作用標的の組み合わせに関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ジソピラミド ―― 電位依存性 Na⁺ チャネル遮断',
+          'ジルチアゼム ―― 電位依存性 K⁺ チャネル遮断',
+          'ニフェカラント ―― 電位依存性 L 型 Ca²⁺ チャネル遮断',
+          'ソタロール ―― アドレナリン α₁ 受容体遮断',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】抗不整脈薬の 4 大クラス分類（I群：Na 遮断、II群：β 遮断、III群：K 遮断、IV群：Ca 遮断）の標的分類。\n1：正しい。ジソピラミドは Ia 群抗不整脈薬であり、電位依存性 Na⁺ チャネルを遮断する。\n2：ジルチアゼムは IV 群であり、電位依存性 L 型 Ca²⁺ チャネルを遮断する。\n3：ニフェカラントは III 群であり、電位依存性 K⁺ チャネルを遮断する。\n4：ソタロールは III 群であり、K⁺ チャネル遮断作用とともに「β 受容体遮断作用」を持つ。',
+      },
+      {
+        id: 'LATEST20-PHARM2-Q4',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '利尿薬の作用部位および主要な標的輸送体に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'インダパミド（チアジド系類似）は、遠位尿細管において Na⁺-Cl⁻ 共輸送体を選択的に阻害する。',
+          'トラセミド（ループ利尿薬）は、ヘンレ係蹄下行脚において Na⁺-K⁺-2Cl⁻ 共輸送体を阻害する。',
+          'カンレノ酸は、集合管において上皮性 Na⁺ チャネル（ENaC）を直接遮断する。',
+          'アセタゾラミドは、近位尿細管の炭酸脱水酵素を阻害することで、尿中への H⁺ の排泄を著しく促進する。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】各種利尿薬の作用部位（近位 ＝ 炭酸脱水酵素阻害、ヘンレ上行脚 ＝ Na-K-2Cl、遠位 ＝ Na-Cl、集合管 ＝ アルドステロン遮断）の同定。\n1：正しい。インダパミドは遠位尿細管の Na⁺-Cl⁻ 共輸送体を阻害する。\n2：トラセミドが作用するのはヘンレ係蹄の「太い上行脚」である。\n3：カンレノ酸は「アルドステロン受容体拮抗薬」である。\n4：アセタゾラミドは尿をアルカリ化させるため、尿中への H⁺ 排泄は「減少」する。',
+      },
+      {
+        id: 'LATEST20-PHARM2-Q5',
+        subject: '薬理学Ⅱ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: 'バソプレシン V₂ 受容体拮抗薬（トルバプタン）の作用機序に関する記述として、正しいものはどれか。',
+        choices: [
+          '集合管のバソプレシン V₂ 受容体を遮断し、アクアポリン 2 の管腔側膜への移動を抑制して水の再吸収を抑え水利尿を引き起こす。',
+          '遠位尿細管のバソプレシン V₁ 受容体を刺激し、Na⁺-Cl⁻ 共輸送体を直接阻害して電解質の排泄を著しく増加させる。',
+          '近位尿細管のバソプレシン V₂ 受容体を遮断し、Na⁺ と水の再吸収を同時に強力に抑制する。',
+          'ヘンレ係蹄下行脚のアクアポリン 1 を直接阻害し、尿濃縮能を低下させる。',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】トルバプタンの作用部位（集合管 V₂ 受容体）および水利尿（電解質排泄を伴わない水のみの排泄）のメカニズム。\n1：正しい。集合管主細胞の V₂ 受容体を遮断し、アクアポリン 2（AQP2）の管腔側膜への移動を抑えて水利尿を起こす。\n2：V₁ 受容体は主に血管平滑筋に発現し、トルバプタンは V₂ 遮断薬である。\n3：作用部位は「集合管」である。\n4：バソプレシン依存的に働くのは「アクアポリン 2（AQP2）」である。',
+      },
+
+      // 最新追加セット：物理系薬学Ⅴ_定期試験対策教材_1H_NMRスペクトルの解析方法_.pdf (Q1〜Q5)
+      {
+        id: 'LATEST20-NMR-Q1',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '¹H NMR スペクトルの基本原理および得られる情報に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '¹H NMR スペクトルでは、分子内の軽水素（¹H）だけでなく、重水素（²H）や炭素（¹³C）のシグナルも同一チャート上で同時に観測される。',
+          '分子内の水素原子核の周囲の電子密度が高いほど遮へい効果が大きくなり、シグナルはチャートの左側（低磁場側、10 ppm 付近）に現れる。',
+          'チャート上の横軸の位置（ケミカルシフト）は、その水素原子の近傍にある官能基や電子状態（化学的環境）を反映する。',
+          'シグナルの面積強度（積分値）からは、隣接する炭素原子上に結合している水素の個数を直接知ることができる。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】¹H NMR で得られる「解析の 4 大要素」とその物理的意味の厳密な把握。\n1：¹H NMR スペクトルで直接観測されるのは「¹H（軽水素）」のシグナルのみである。\n2：電子密度が高い → 遮へい効果が大きい → 高磁場側（チャートの右側、0 ppm 寄り、TMS 側）に現れる。\n3：正しい。ケミカルシフト（ppm）は周囲の電子密度や近傍の官能基の種類を示す。\n4：積分値は「そのシグナル自身を与える水素（¹H）の個数比」を示し、隣接炭素上の水素数は「スピン−スピン結合（分裂度）」から分かる。',
+      },
+      {
+        id: 'LATEST20-NMR-Q2',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '¹H NMR スペクトルにおける化学シフト（ケミカルシフト）の特性に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '基準物質であるテトラメチルシラン（TMS）のシグナルは 0.00 ppm に設定される。',
+          '測定溶媒中の不純物ピークとして観測されるクロロホルム（CHCl₃）のシグナルは 7.26 ppm 近辺に現れる。',
+          'カルボニル基に直結したメチル基（CH₃−C(=O)−）の水素は、酸素原子に直結したメトキシ基（−O−CH₃）の水素よりも低磁場側（4 ppm 付近）に現れる。',
+          'ベンゼン環に結合した芳香族プロトンは、異方性磁場の影響を受けて低磁場側（7〜8 ppm 付近）に観測される。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】エステル結合左右（CH₃−C(=O)−OCH₃）の化学シフト比較。\n1〜2：正しい。\n3（誤り・正解肢）：酸素原子に直結した −O−CH₃ は低磁場側（約 3.7〜4 ppm）、カルボニル炭素に結合した CH₃−C(=O)− は高磁場側の 2〜3 ppm 付近（約 2.1 ppm）に現れる。\n4：正しい。',
+      },
+      {
+        id: 'LATEST20-NMR-Q3',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '¹H NMR におけるスピン−スピン結合（カップリング）に関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '化学的に等価でない 2 つの水素原子核が隣接炭素上にある場合、スピンの相互作用によってシグナルが分裂する。',
+          '隣接する炭素上に化学的に等価な水素が n 個存在する場合、そのシグナルのピークは n ＋ 1 本に分裂する。',
+          '互いにカップリングしている 2 つのシグナル間では、分裂の幅を表すカップリング定数（J）の値が必ず一致する。',
+          '隣接炭素上に化学的に等価な水素が 3 個存在する場合、シグナルは三重線（triplet）に分裂し、その強度比は 1：2：1 となる。',
+        ],
+        answerIndex: 3,
+        explanation:
+          '【この1問の核心】(n ＋ 1) 則によるピーク分裂数とパスカルの三角形による強度比の正確な計算。\n1〜3：正しい。\n4（誤り・正解肢）：隣接炭素上に等価な水素が n ＝ 3 個存在する場合、分裂数は n ＋ 1 ＝ 4 本（四重線 quartet）となり、強度比は 1：3：3：1 となる。三重線（1：2：1）は n ＝ 2 個のとき。',
+      },
+      {
+        id: 'LATEST20-NMR-Q4',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '重水素置換法（D₂O 処理）に関する記述のうち、正しいものはどれか。',
+        choices: [
+          'ヒドロキシ基（−OH）やアミノ基（−NH₂）に結合した水素は共有結合が強いため、重水（D₂O）を添加してもシグナル変化は起こらない。',
+          'エタノール（CH₃CH₂OH）の溶液に重水（D₂O）を添加すると、−OH の水素が重水素（²H）に置換され、¹H NMR チャートから −OH 由来のシグナルが消失する。',
+          'ベンゼン環に結合した芳香族プロトン（Ar−H）は、重メタノール（CD₃OD）中で測定すると速やかに重水素置換され、7〜8 ppm のシグナルが消失する。',
+          '重水素（²H）は ¹H NMR において軽水素（¹H）と全く同じケミカルシフトおよび分裂パターンを示して観測される。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】ヘテロ原子直結プロトン（−OH, −NH₂, −SH）の解離性と重水素置換による ¹H NMR シグナル消失原理。\n1：−OH, −NH₂, −SH などの水素は解離しやすく、重水添加で速やかに置換が起こる。\n2：正しい。−OH の ¹H が ²H（D）に置き換わり、¹H NMR では ²H シグナルが観測されないため −OH 由来のピークが消失する。\n3：C−H / Ar−H は重水素置換されない。\n4：¹H NMR では重水素（²H）のシグナルは観測されない。',
+      },
+      {
+        id: 'LATEST20-NMR-Q5',
+        subject: '物理系薬学Ⅴ・薬学機器分析学',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '酢酸エチル（CH₃−C(=O)−O−CH₂CH₃）の ¹H NMR スペクトル（CDCl₃ 中、TMS 基準）における各シグナルの帰属として、正しい組み合わせはどれか。',
+        choices: [
+          '1.26 ppm：三重線（積分比 3） ／ 2.05 ppm：単一線（積分比 3） ／ 4.12 ppm：四重線（積分比 2）',
+          '1.26 ppm：四重線（積分比 2） ／ 2.05 ppm：単一線（積分比 3） ／ 4.12 ppm：三重線（積分比 3）',
+          '1.26 ppm：単一線（積分比 3） ／ 2.05 ppm：三重線（積分比 3） ／ 4.12 ppm：四重線（積分比 2）',
+          '1.26 ppm：三重線（積分比 3） ／ 2.05 ppm：四重線（積分比 2） ／ 4.12 ppm：単一線（積分比 3）',
+        ],
+        answerIndex: 0,
+        explanation:
+          '【この1問の核心】酢酸エチルにおける 3 群のプロトンのケミカルシフト・分裂数・積分比の完全照合。\n1：正しい。1.26 ppm（−CH₃：隣に2Hで三重線、積分比3）、2.05 ppm（CH₃CO−：隣にHなしで単一線、積分比3）、4.12 ppm（−OCH₂−：隣に3Hで四重線、積分比2）。',
+      },
+
+      // 最新追加セット：薬学演習Ⅰ_定期試験対策教材_基礎薬学物理_薬学物理Ⅳ_薬学物理Ⅴ_.pdf (Q1〜Q5)
+      {
+        id: 'LATEST20-PHYS45-Q1',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '酸・塩基の解離定数 Ka, Kb および pKa と、pH 変化に伴う薬物の溶解性に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '弱酸 HA の水溶液において、解離定数 Ka の値が大きい物質ほど pKa は大きくなり、酸としての強さは強くなる。',
+          '弱酸性薬物は、小腸などのアルカリ性環境（高 pH）に移行すると平衡が右に移動してイオン形（A⁻）が増加し、水によく溶けるようになる。',
+          '弱塩基性薬物は、胃などの酸性環境（低 pH）に移行すると分子形（B）の割合が増加し、水に溶けにくくなる。',
+          '水溶液の平衡定数式において、溶媒である水の濃度 [H₂O] の値は変化するため、常に分母の式中に明記される。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】Ka と pKa の逆比例関係（pKa 小 ＝ 酸性度高）、および pH による分子形/イオン形平衡と溶解性の法則。\n1：pKa ＝ −log₁₀ Ka であるため、Ka が大きいほど pKa は「小さく」なる。\n2：正しい。弱酸は高 pH でイオン形（A⁻）が増加し、水に対する溶解度が上昇する。\n3：弱塩基は低 pH でプロトン化してイオン形が増加し、水に「溶けやすく」なる。\n4：溶媒である水の活量は定数として平衡定数に組み込まれる。',
+      },
+      {
+        id: 'LATEST20-PHYS45-Q2',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '水溶液の pH 計算分類に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '濃度 c（mol/L）の弱酸 CH₃COOH の水素イオン濃度 [H₃O⁺] は、酸解離定数を Ka とすると [H₃O⁺] ＝ c · Ka で表される。',
+          '濃度 c（mol/L）の弱塩基 NH₃ 水溶液の水酸化物イオン濃度 [OH⁻] は、塩基解離定数を Kb とすると [OH⁻] ＝ √(c · Kb) で表される。',
+          '弱酸と強塩基からなる塩（CH₃COONa）の水溶液は酸性を示し、水素イオン濃度は [H₃O⁺] ＝ √(c · Ka) となる。',
+          '強酸 HCl の 0.1 mol/L 水溶液の pH は、水のイオン積 Kw に依存するため 7.0 となる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】弱酸（[H₃O⁺] ＝ √(c·Ka)）および弱塩基（[OH⁻] ＝ √(c·Kb)）の pH 計算近似式の選択。\n1：弱酸の水素イオン濃度近似式は [H₃O⁺] ＝ √(c · Ka)。\n2：正しい。弱塩基の電離平衡において、[OH⁻] ＝ √(c · Kb) の近似式が成り立つ。\n3：弱酸と強塩基の塩は水溶液中で加水分解して「塩基性」を示す。\n4：0.1 mol/L の強酸は完全電離するため pH ＝ 1.0。',
+      },
+      {
+        id: 'LATEST20-PHYS45-Q3',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '多価酸（リン酸 H₃PO₄）の解離平衡およびモル分率曲線に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '水溶液の pH を 0 から 14 へと連続的に上昇させたとき、存在する主要なリン酸化学種は PO₄³⁻ → HPO₄²⁻ → H₂PO₄⁻ → H₃PO₄ の順に変化する。',
+          '隣接する 2 つの化学種（例：[H₂PO₄⁻] と [HPO₄²⁻]）のモル分率が等しくなり 0.5 で交差する点の pH は、pKa2 に等しい。',
+          'pH ＝ pKa1 のとき、水溶液中に存在する最も主要な化学種は H₃PO₄ のみである。',
+          'リン酸の第 3 解離定数 Ka3 は、第 1 解離定数 Ka1 よりも著しく大きい値をとる。',
+        ],
+        answerIndex: 1,
+        explanation:
+          '【この1問の核心】多価酸のモル分率曲線の交点（モル分率 0.5 のときの pH ＝ pKa）のグラフ解析。\n1：pH 上昇に伴い、H₃PO₄ → H₂PO₄⁻ → HPO₄²⁻ → PO₄³⁻ の順に変化する。\n2：正しい。モル分率が 0.5 で交差する点では [A⁻]/[HA] ＝ 1 となり pH ＝ pKa2。\n3：pH ＝ pKa1 のときは H₃PO₄ と H₂PO₄⁻ が 1：1（各 50%）で共存する。\n4：段階的解離定数は Ka1 ≫ Ka2 ≫ Ka3 の関係にある。',
+      },
+      {
+        id: 'LATEST20-PHYS45-Q4',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'A',
+        format: '4択問題',
+        prompt: '偏光、旋光度、旋光分散（ORD）および円偏光二色性（CD）に関する記述のうち、正しいものはどれか。',
+        choices: [
+          '比旋光度は、測定する溶液の層長、濃度、波長および温度に依存しない物質固有の絶対定数である。',
+          '旋光分散（ORD）スペクトルは、波長の変化に対する「吸光度」の変化を測定した曲線である。',
+          '左右の円偏光に対する「吸収係数の差（εL − εR）」を波長の関数として測定する手法を円偏光二色性（CD）と呼ぶ。',
+          '旋光性を持つ物質は、特定の吸収帯付近で異常分散を示さない（コットン効果を生じない）。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】ORD（波長対旋光度）と CD（波長対左右円偏光吸光度差）の定義およびコットン効果の理解。\n1：比旋光度は測定温度、波長、溶媒の種類によって変化する。\n2：旋光分散（ORD）は、波長の変化に対する「旋光度」の変化を測定する手法である。\n3：正しい。円偏光二色性（CD）は左右円偏光の吸収強度の差を測定する手法。\n4：吸収帯近傍で ORD や CD の曲線が急激な変化を示す現象をコットン効果と呼ぶ。',
+      },
+      {
+        id: 'LATEST20-PHYS45-Q5',
+        subject: '基礎薬学物理・物理系薬学Ⅳ・Ⅴ',
+        pattern: 'C',
+        format: '4択問題',
+        prompt: '日本薬局方における「分析法バリデーション」の評価パラメータに関する記述のうち、誤っているものはどれか。',
+        choices: [
+          '真度（Accuracy）とは、分析値の提示する値が「真の値」にどれだけ近いかを表す度合いである。',
+          '精度（Precision）とは、均質に調製した同一の試料から複数回サンプリングして得られた一連の分析値相互の「ばらつきの程度」を表す度合いである。',
+          '検出限界（LOD）とは、試料に含まれる対象分析物の「定量が可能な最小量」のことであり、S/N 比が約 10 となる濃度である。',
+          '特異性（Specificity）とは、不純物、分解物、添加物などが共存する試料中において、分析対象物を正確に測定できる能力のことである。',
+        ],
+        answerIndex: 2,
+        explanation:
+          '【この1問の核心】分析法バリデーション用語（真度 vs 精度、検出限界 LOD ＝ S/N ≒ 3 vs 定量限界 LOQ ＝ S/N ≒ 10）の厳密な定義。\n1〜2：正しい。\n3（誤り・正解肢）：記述は「定量限界（LOQ）」に関するもの。検出限界（LOD）は対象分析物の「検出が可能な最小量」であり、S/N 比は約 3。\n4：正しい。',
+      },
+    ];
+
+    let state = {
+      stats: { answered: 0, correct: 0, streak: 0 },
+      subjects: [...DEFAULT_SUBJECTS],
+      customQuestions: [],
+      selectedSubject: 'ALL',
+      selectedPattern: 'ALL',
+      currentQuestion: null,
+      hasAnsweredCurrent: false,
+      selectedChoiceIndex: null,
+      lastQuestionId: null,
+      darkMode: false,
+    };
+
+    const els = {
+      html: document.documentElement,
+      statAnswered: document.getElementById('stat-answered'),
+      statAccuracy: document.getElementById('stat-accuracy'),
+      statStreak: document.getElementById('stat-streak'),
+      subjectSelect: document.getElementById('subject-select'),
+      newSubjectInput: document.getElementById('new-subject-input'),
+      addSubjectBtn: document.getElementById('add-subject-btn'),
+      patternButtons: document.getElementById('pattern-buttons'),
+      resetStatsBtn: document.getElementById('reset-stats-btn'),
+      poolBadge: document.getElementById('pool-badge'),
+      poolCount: document.getElementById('pool-count'),
+      questionSourceBadge: document.getElementById('question-source-badge'),
+      skipQuestionBtn: document.getElementById('skip-question-btn'),
+      quizCard: document.getElementById('quiz-card'),
+      emptyState: document.getElementById('empty-state'),
+      resetFiltersBtn: document.getElementById('reset-filters-btn'),
+      emptyOpenImportBtn: document.getElementById('empty-open-import-btn'),
+      qSubject: document.getElementById('q-subject'),
+      qPattern: document.getElementById('q-pattern'),
+      qFormat: document.getElementById('q-format'),
+      qIdLabel: document.getElementById('q-id-label'),
+      qPrompt: document.getElementById('q-prompt'),
+      choicesContainer: document.getElementById('choices-container'),
+      feedbackPanel: document.getElementById('feedback-panel'),
+      feedbackBanner: document.getElementById('feedback-banner'),
+      feedbackIcon: document.getElementById('feedback-icon'),
+      feedbackTitle: document.getElementById('feedback-title'),
+      feedbackCorrectAnswer: document.getElementById('feedback-correct-answer'),
+      qExplanation: document.getElementById('q-explanation'),
+      nextQuestionBtn: document.getElementById('next-question-btn'),
+      themeToggleBtn: document.getElementById('theme-toggle-btn'),
+      sunIcon: document.getElementById('sun-icon'),
+      moonIcon: document.getElementById('moon-icon'),
+      toastContainer: document.getElementById('toast-container'),
+      openImportBtn: document.getElementById('open-import-btn'),
+      importModal: document.getElementById('import-modal'),
+      closeImportBtn: document.getElementById('close-import-btn'),
+      cancelImportBtn: document.getElementById('cancel-import-btn'),
+      importDefaultSubject: document.getElementById('import-default-subject'),
+      importDefaultPattern: document.getElementById('import-default-pattern'),
+      pasteQuestionsTextarea: document.getElementById('paste-questions-textarea'),
+      parseAndAddBtn: document.getElementById('parse-and-add-btn'),
+      customCountLabel: document.getElementById('custom-count-label'),
+      customQuestionsList: document.getElementById('custom-questions-list'),
+      clearCustomQuestionsBtn: document.getElementById('clear-custom-questions-btn'),
+      resetModal: document.getElementById('reset-modal'),
+      cancelResetBtn: document.getElementById('cancel-reset-btn'),
+      confirmResetBtn: document.getElementById('confirm-reset-btn'),
+    };
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const colorMap = {
+        info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-600 text-white',
+      };
+      toast.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg animate-fade-up ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      els.toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2400);
+    }
+
+    function loadFromStorage() {
+      try {
+        const rawStats = localStorage.getItem(STORAGE_KEYS.STATS);
+        if (rawStats) {
+          const parsed = JSON.parse(rawStats);
+          state.stats = {
+            answered: Number(parsed.answered) || 0,
+            correct: Number(parsed.correct) || 0,
+            streak: Number(parsed.streak) || 0,
+          };
+        }
+      } catch (e) {}
+
+      try {
+        const rawCustom = localStorage.getItem(STORAGE_KEYS.CUSTOM_QUESTIONS);
+        if (rawCustom) {
+          const parsed = JSON.parse(rawCustom);
+          if (Array.isArray(parsed)) state.customQuestions = parsed;
+        }
+      } catch (e) {}
+
+      try {
+        const rawSubjects = localStorage.getItem(STORAGE_KEYS.SUBJECTS);
+        if (rawSubjects) {
+          const parsed = JSON.parse(rawSubjects);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.subjects = Array.from(new Set([...DEFAULT_SUBJECTS, ...parsed]));
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const rawPrefs = localStorage.getItem(STORAGE_KEYS.PREFS);
+        if (rawPrefs) {
+          const parsed = JSON.parse(rawPrefs);
+          state.darkMode = Boolean(parsed.darkMode);
+          if (parsed.selectedSubject) state.selectedSubject = parsed.selectedSubject;
+          if (parsed.selectedPattern) state.selectedPattern = parsed.selectedPattern;
+        }
+      } catch (e) {}
+    }
+
+    function saveStats() {
+      try { localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(state.stats)); } catch (e) {}
+    }
+    function saveCustomQuestions() {
+      try { localStorage.setItem(STORAGE_KEYS.CUSTOM_QUESTIONS, JSON.stringify(state.customQuestions)); } catch (e) {}
+    }
+    function saveSubjects() {
+      try { localStorage.setItem(STORAGE_KEYS.SUBJECTS, JSON.stringify(state.subjects)); } catch (e) {}
+    }
+    function savePrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify({
+          darkMode: state.darkMode,
+          selectedSubject: state.selectedSubject,
+          selectedPattern: state.selectedPattern,
+        }));
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      if (state.darkMode) {
+        els.html.classList.add('dark');
+        els.sunIcon.classList.remove('hidden');
+        els.moonIcon.classList.add('hidden');
+      } else {
+        els.html.classList.remove('dark');
+        els.sunIcon.classList.add('hidden');
+        els.moonIcon.classList.remove('hidden');
+      }
+    }
+
+    function renderStats() {
+      els.statAnswered.textContent = String(state.stats.answered);
+      const acc = state.stats.answered > 0 ? Math.round((state.stats.correct / state.stats.answered) * 100) : 0;
+      els.statAccuracy.textContent = `${acc}%`;
+      els.statStreak.textContent = String(state.stats.streak);
+    }
+
+    function getAllQuestions() {
+      return [...IMPORTED_20_QUESTIONS, ...state.customQuestions];
+    }
+
+    function renderSubjectSelectors() {
+      const allQuestions = getAllQuestions();
+
+      // 問題が存在する科目のみを抽出（問題がない科目はフィルターから除外）
+      const activeSubjects = [];
+      allQuestions.forEach((q) => {
+        if (q.subject && !activeSubjects.includes(q.subject)) {
+          activeSubjects.push(q.subject);
+        }
+      });
+      state.subjects = activeSubjects;
+
+      const currentFilter = state.selectedSubject;
+      els.subjectSelect.innerHTML = '';
+
+      const allOption = document.createElement('option');
+      allOption.value = 'ALL';
+      allOption.textContent = `全科目（ランダム・エンドレス／${state.subjects.length}科目）`;
+      els.subjectSelect.appendChild(allOption);
+
+      state.subjects.forEach((subj) => {
+        const count = allQuestions.filter((q) => q.subject === subj).length;
+        const opt = document.createElement('option');
+        opt.value = subj;
+        opt.textContent = `${subj}（${count}問）`;
+        els.subjectSelect.appendChild(opt);
+      });
+
+      els.subjectSelect.value =
+        currentFilter === 'ALL' || state.subjects.includes(currentFilter) ? currentFilter : 'ALL';
+      state.selectedSubject = els.subjectSelect.value;
+
+      const prevModalSubj = els.importDefaultSubject.value;
+      els.importDefaultSubject.innerHTML = '';
+
+      // インポート時のデフォルト科目選択用には全登録・追加可能科目を表示
+      const modalSubjects = Array.from(new Set([...DEFAULT_SUBJECTS, ...state.subjects]));
+      modalSubjects.forEach((subj) => {
+        const opt = document.createElement('option');
+        opt.value = subj;
+        opt.textContent = subj;
+        els.importDefaultSubject.appendChild(opt);
+      });
+      if (prevModalSubj && modalSubjects.includes(prevModalSubj)) {
+        els.importDefaultSubject.value = prevModalSubj;
+      }
+    }
+
+    function renderPatternControls() {
+      els.patternButtons.innerHTML = '';
+      PATTERNS.forEach((p) => {
+        const active = state.selectedPattern === p.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.pattern = p.id;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer';
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          state.selectedPattern = p.id;
+          savePrefs();
+          renderPatternControls();
+          pickNextQuestion();
+        });
+        els.patternButtons.appendChild(btn);
+      });
+
+      const prevPat = els.importDefaultPattern.value || 'A';
+      els.importDefaultPattern.innerHTML = '';
+      PATTERNS.filter((p) => p.id !== 'ALL').forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.label;
+        els.importDefaultPattern.appendChild(opt);
+      });
+      els.importDefaultPattern.value = prevPat;
+    }
+
+    function getFilteredPool() {
+      return getAllQuestions().filter((q) => {
+        const matchSubject = state.selectedSubject === 'ALL' || q.subject === state.selectedSubject;
+        const matchPattern = state.selectedPattern === 'ALL' || q.pattern === state.selectedPattern;
+        return matchSubject && matchPattern;
+      });
+    }
+
+    function getPatternLabel(patternId) {
+      const found = PATTERNS.find((p) => p.id === patternId);
+      return found ? found.label : '模試パターンA：知識・暗記';
+    }
+
+    function pickNextQuestion() {
+      const pool = getFilteredPool();
+      const totalCount = getAllQuestions().length;
+      const subjectText = state.selectedSubject === 'ALL' ? '全科目（ランダム・エンドレス）' : state.selectedSubject;
+      els.poolBadge.textContent = subjectText;
+      els.poolCount.textContent = `対象問題: ${pool.length}問（全${totalCount}問：収録${IMPORTED_20_QUESTIONS.length} + カスタム${state.customQuestions.length}）`;
+
+      if (pool.length === 0) {
+        els.quizCard.classList.add('hidden');
+        els.emptyState.classList.remove('hidden');
+        state.currentQuestion = null;
+        return;
+      }
+
+      els.emptyState.classList.add('hidden');
+      els.quizCard.classList.remove('hidden');
+
+      let candidates = pool;
+      if (pool.length > 1 && state.lastQuestionId) {
+        const filtered = pool.filter((q) => q.id !== state.lastQuestionId);
+        if (filtered.length > 0) candidates = filtered;
+      }
+
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      state.currentQuestion = chosen;
+      state.lastQuestionId = chosen.id;
+      state.hasAnsweredCurrent = false;
+      state.selectedChoiceIndex = null;
+
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      els.quizCard.classList.remove('animate-fade-up');
+      void els.quizCard.offsetWidth;
+      els.quizCard.classList.add('animate-fade-up');
+
+      els.qSubject.textContent = q.subject;
+      els.qPattern.textContent = getPatternLabel(q.pattern);
+      els.qFormat.textContent = q.format || `${q.choices.length}択問題`;
+      els.qIdLabel.textContent = q.id;
+      els.qPrompt.textContent = q.prompt;
+
+      const isCustom = q.id.startsWith('CUSTOM-');
+      els.questionSourceBadge.textContent = isCustom ? '追加カスタム問題' : '収録問題';
+      els.questionSourceBadge.className = isCustom
+        ? 'px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+        : 'px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300';
+
+      els.feedbackPanel.classList.add('hidden');
+      els.choicesContainer.innerHTML = '';
+
+      q.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.choiceIndex = String(idx);
+        btn.className =
+          'choice-btn w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50/70 dark:bg-slate-800/50 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 hover:border-indigo-400 dark:hover:border-indigo-500 active:scale-[0.995] transition flex items-start gap-3.5 cursor-pointer';
+
+        const keyBadge = document.createElement('span');
+        keyBadge.className =
+          'w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-mono font-bold flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0 mt-0.5';
+        keyBadge.textContent = String(idx + 1);
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'text-sm sm:text-base font-medium leading-snug text-slate-800 dark:text-slate-100 flex-1';
+        textSpan.textContent = choiceText;
+
+        btn.appendChild(keyBadge);
+        btn.appendChild(textSpan);
+        btn.addEventListener('click', () => handleAnswer(idx));
+        els.choicesContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(choiceIndex) {
+      if (!state.currentQuestion || state.hasAnsweredCurrent) return;
+      const q = state.currentQuestion;
+      if (choiceIndex < 0 || choiceIndex >= q.choices.length) return;
+
+      state.hasAnsweredCurrent = true;
+      state.selectedChoiceIndex = choiceIndex;
+
+      const isCorrect = choiceIndex === q.answerIndex;
+      state.stats.answered += 1;
+      if (isCorrect) {
+        state.stats.correct += 1;
+        state.stats.streak += 1;
+      } else {
+        state.stats.streak = 0;
+      }
+      saveStats();
+      renderStats();
+
+      const buttons = els.choicesContainer.querySelectorAll('.choice-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-indigo-50/70', 'dark:hover:bg-indigo-950/40', 'hover:border-indigo-400', 'cursor-pointer');
+        btn.classList.add('cursor-default');
+
+        const badge = btn.querySelector('span:first-child');
+        if (idx === q.answerIndex) {
+          btn.className =
+            'choice-btn w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/50 transition flex items-start gap-3.5';
+          badge.className =
+            'w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-0.5';
+          badge.textContent = '✓';
+        } else if (idx === choiceIndex && !isCorrect) {
+          btn.className =
+            'choice-btn w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50/90 dark:bg-rose-950/50 transition flex items-start gap-3.5';
+          badge.className =
+            'w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-0.5';
+          badge.textContent = '✕';
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      els.feedbackPanel.classList.remove('hidden');
+      if (isCorrect) {
+        els.feedbackBanner.className =
+          'p-4 rounded-xl mb-4 flex items-start gap-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-900 dark:text-emerald-100';
+        els.feedbackIcon.innerHTML =
+          '<svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+        els.feedbackTitle.textContent = `正解！${state.stats.streak >= 2 ? `（${state.stats.streak}連続正解中）` : ''}`;
+        els.feedbackCorrectAnswer.textContent = '';
+      } else {
+        els.feedbackBanner.className =
+          'p-4 rounded-xl mb-4 flex items-start gap-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-900 dark:text-rose-100';
+        els.feedbackIcon.innerHTML =
+          '<svg class="w-6 h-6 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+        els.feedbackTitle.textContent = '不正解';
+        els.feedbackCorrectAnswer.textContent = `正解：${q.answerIndex + 1}. ${q.choices[q.answerIndex]}`;
+      }
+
+      els.qExplanation.textContent = q.explanation || '解説は登録されていません。';
+    }
+
+    function parsePastedQuestions(rawText, defaultSubject, defaultPattern) {
+      const cleaned = rawText.replace(/\r\n/g, '\n').trim();
+      if (!cleaned) return [];
+
+      const rawBlocks = cleaned
+        .split(/\n\s*\n+|(?=^(?:Q\d+|問\s*\d+|【問題\s*\d*】|---+$))/gm)
+        .map((b) => b.replace(/^---+\s*$/gm, '').trim())
+        .filter(Boolean);
+
+      const parsedQuestions = [];
+
+      rawBlocks.forEach((block, idx) => {
+        const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+        if (lines.length === 0) return;
+
+        let subject = defaultSubject;
+        let pattern = defaultPattern;
+        let answerIndex = 0;
+        let explanation = '';
+        const choices = [];
+        const promptLines = [];
+
+        const fullText = lines.join('\n');
+        const patMatch = fullText.match(/\[?\s*パターン\s*([ABC])\s*\]?|\[?\s*模試パターン\s*([ABC])\s*\]?/i);
+        if (patMatch) {
+          const foundPat = (patMatch[1] || patMatch[2]).toUpperCase();
+          if (['A', 'B', 'C'].includes(foundPat)) pattern = foundPat;
+        }
+
+        const subjBracketMatch = lines[0].match(/^\[([^\]]+)\]\s*(.*)$/);
+        if (subjBracketMatch) {
+          const tag = subjBracketMatch[1].trim();
+          if (!/^パターン\s*[ABC]$/i.test(tag)) subject = tag;
+          lines[0] = subjBracketMatch[2].trim();
+        }
+
+        for (const line of lines) {
+          const expMatch = line.match(/^(?:解説|理由|ポイント)[：:]\s*(.+)$/);
+          if (expMatch) {
+            explanation = explanation ? `${explanation}\n${expMatch[1].trim()}` : expMatch[1].trim();
+            continue;
+          }
+
+          const ansMatch = line.match(/^(?:正解|解答|答え|正答)[：:]\s*(.+)$/i);
+          if (ansMatch) {
+            const ansRaw = ansMatch[1].trim();
+            if (/^[○〇oO]$/.test(ansRaw) || /正|まる/i.test(ansRaw)) {
+              answerIndex = 0;
+            } else if (/^[×xX]$/.test(ansRaw) || /誤|ばつ/i.test(ansRaw)) {
+              answerIndex = 1;
+            } else {
+              const numMatch = ansRaw.match(/[1-6]/);
+              if (numMatch) {
+                answerIndex = Math.max(0, Number(numMatch[0]) - 1);
+              } else {
+                const alphaMatch = ansRaw.match(/^[A-Fa-f]/);
+                if (alphaMatch) answerIndex = alphaMatch[0].toUpperCase().charCodeAt(0) - 65;
+              }
+            }
+            continue;
+          }
+
+          const choiceMatch = line.match(/^(?:[①②③④⑤]|[\(（]?[1-6a-dA-D][\)）\.\．、:])\s*(.+)$/);
+          if (choiceMatch) {
+            choices.push(choiceMatch[1].trim());
+            continue;
+          }
+
+          if (/^(?:○|×|〇)$/.test(line)) {
+            choices.push(line === '×' ? '×（誤り）' : '○（正しい）');
+            continue;
+          }
+
+          const cleanPromptLine = line.replace(/^(?:Q\s*\d+|問\s*\d+|\d+\.)[：:\.\s]*/i, '').trim();
+          if (cleanPromptLine) promptLines.push(cleanPromptLine);
+        }
+
+        const prompt = promptLines.join(' ').trim();
+        if (!prompt || choices.length === 0) return;
+
+        let format = `${choices.length}択問題`;
+        if (choices.length === 2 && (choices[0].includes('○') || choices[0].includes('〇') || choices[1].includes('×'))) {
+          format = '○×問題';
+        }
+
+        if (answerIndex >= choices.length) answerIndex = 0;
+        if (!explanation) explanation = `正解は「${choices[answerIndex]}」です。`;
+
+        parsedQuestions.push({
+          id: `CUSTOM-${Date.now()}-${idx + 1}`,
+          subject,
+          pattern,
+          format,
+          prompt,
+          choices,
+          answerIndex,
+          explanation,
+        });
+      });
+
+      return parsedQuestions;
+    }
+
+    function renderCustomQuestionsList() {
+      els.customCountLabel.textContent = String(state.customQuestions.length);
+      els.customQuestionsList.innerHTML = '';
+
+      if (state.customQuestions.length === 0) {
+        els.customQuestionsList.innerHTML =
+          '<p class="text-xs text-slate-400 dark:text-slate-500 py-3 text-center">追加のカスタム問題はまだありません（上の20問は収録済みです）。</p>';
+        return;
+      }
+
+      state.customQuestions.forEach((q) => {
+        const row = document.createElement('div');
+        row.className =
+          'flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs';
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1';
+        info.innerHTML = `
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <span class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold">${escapeHtml(q.subject)}</span>
+            <span class="text-slate-400">パターン${escapeHtml(q.pattern)}</span>
+          </div>
+          <p class="truncate text-slate-700 dark:text-slate-200 font-medium">${escapeHtml(q.prompt)}</p>
+        `;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2.5 py-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/60 font-semibold shrink-0 cursor-pointer';
+        delBtn.textContent = '削除';
+        delBtn.addEventListener('click', () => {
+          state.customQuestions = state.customQuestions.filter((item) => item.id !== q.id);
+          saveCustomQuestions();
+          renderCustomQuestionsList();
+          pickNextQuestion();
+          showToast('カスタム問題を削除しました', 'info');
+        });
+
+        row.appendChild(info);
+        row.appendChild(delBtn);
+        els.customQuestionsList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function bindEvents() {
+      els.themeToggleBtn.addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        savePrefs();
+        applyTheme();
+      });
+
+      els.subjectSelect.addEventListener('change', (e) => {
+        state.selectedSubject = e.target.value;
+        savePrefs();
+        pickNextQuestion();
+      });
+
+      const handleAddSubject = () => {
+        const val = els.newSubjectInput.value.trim();
+        if (!val) return;
+        if (!state.subjects.includes(val)) {
+          state.subjects.push(val);
+          saveSubjects();
+          renderSubjectSelectors();
+          showToast(`科目「${val}」を追加しました`, 'success');
+        } else {
+          showToast(`科目「${val}」はすでに登録されています`, 'info');
+        }
+        state.selectedSubject = val;
+        els.subjectSelect.value = val;
+        savePrefs();
+        els.newSubjectInput.value = '';
+        pickNextQuestion();
+      };
+
+      els.addSubjectBtn.addEventListener('click', handleAddSubject);
+      els.newSubjectInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddSubject();
+        }
+      });
+
+      els.nextQuestionBtn.addEventListener('click', () => pickNextQuestion());
+      els.skipQuestionBtn.addEventListener('click', () => {
+        pickNextQuestion();
+        showToast('別の問題に切り替えました', 'info');
+      });
+
+      els.resetFiltersBtn.addEventListener('click', () => {
+        state.selectedSubject = 'ALL';
+        state.selectedPattern = 'ALL';
+        savePrefs();
+        renderSubjectSelectors();
+        renderPatternControls();
+        pickNextQuestion();
+      });
+
+      els.resetStatsBtn.addEventListener('click', () => {
+        els.resetModal.classList.remove('hidden');
+        els.resetModal.classList.add('flex');
+      });
+
+      const closeResetModal = () => {
+        els.resetModal.classList.add('hidden');
+        els.resetModal.classList.remove('flex');
+      };
+
+      els.cancelResetBtn.addEventListener('click', closeResetModal);
+      els.confirmResetBtn.addEventListener('click', () => {
+        state.stats = { answered: 0, correct: 0, streak: 0 };
+        saveStats();
+        renderStats();
+        closeResetModal();
+        showToast('成績データをリセットしました', 'success');
+      });
+
+      const openImportModal = () => {
+        renderSubjectSelectors();
+        renderPatternControls();
+        renderCustomQuestionsList();
+        els.importModal.classList.remove('hidden');
+        els.importModal.classList.add('flex');
+      };
+
+      const closeImportModal = () => {
+        els.importModal.classList.add('hidden');
+        els.importModal.classList.remove('flex');
+      };
+
+      els.openImportBtn.addEventListener('click', openImportModal);
+      els.emptyOpenImportBtn.addEventListener('click', openImportModal);
+      els.closeImportBtn.addEventListener('click', closeImportModal);
+      els.cancelImportBtn.addEventListener('click', closeImportModal);
+
+      els.parseAndAddBtn.addEventListener('click', () => {
+        const raw = els.pasteQuestionsTextarea.value;
+        const defaultSubj = els.importDefaultSubject.value || state.subjects[0] || '物理系薬学';
+        const defaultPat = els.importDefaultPattern.value || 'A';
+
+        const added = parsePastedQuestions(raw, defaultSubj, defaultPat);
+        if (added.length === 0) {
+          showToast('認識できる問題が見つかりませんでした。', 'warn');
+          return;
+        }
+
+        added.forEach((q) => {
+          if (q.subject && !state.subjects.includes(q.subject)) state.subjects.push(q.subject);
+        });
+        saveSubjects();
+
+        state.customQuestions = [...added, ...state.customQuestions];
+        saveCustomQuestions();
+
+        els.pasteQuestionsTextarea.value = '';
+        renderSubjectSelectors();
+        renderCustomQuestionsList();
+        pickNextQuestion();
+        closeImportModal();
+        showToast(`${added.length}問を追加しました！`, 'success');
+      });
+
+      els.clearCustomQuestionsBtn.addEventListener('click', () => {
+        if (state.customQuestions.length === 0) return;
+        state.customQuestions = [];
+        saveCustomQuestions();
+        renderCustomQuestionsList();
+        pickNextQuestion();
+        showToast('カスタム問題をすべて削除しました', 'info');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const isModalOpen = !els.importModal.classList.contains('hidden') || !els.resetModal.classList.contains('hidden');
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+
+        if (e.key === 'Escape' && isModalOpen) {
+          closeImportModal();
+          closeResetModal();
+          return;
+        }
+
+        if (isModalOpen || isTyping || !state.currentQuestion) return;
+
+        if (!state.hasAnsweredCurrent && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (idx < state.currentQuestion.choices.length) {
+            e.preventDefault();
+            handleAnswer(idx);
+          }
+        } else if (state.hasAnsweredCurrent && e.key === 'Enter') {
+          e.preventDefault();
+          pickNextQuestion();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      applyTheme();
+      renderStats();
+      renderSubjectSelectors();
+      renderPatternControls();
+      pickNextQuestion();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
